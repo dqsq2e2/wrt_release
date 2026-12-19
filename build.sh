@@ -342,6 +342,8 @@ print_config_fragment_summary() {
     echo "  Daed packages: $([[ $DAED_PACKAGES_ENABLED == "1" ]] && echo enabled || echo skipped)"
     echo "  Honk packages: $([[ $HONK_PACKAGES_ENABLED == "1" ]] && echo enabled || echo skipped)"
     echo "  LuCI stack: $LUCI_STACK"
+    echo "  LAN address: $LAN_ADDR"
+    echo "  Lucky variant: $LUCKY_VARIANT"
     if [[ -n $EXPECTED_KERNEL ]]; then
         echo "  Expected kernel: $EXPECTED_KERNEL"
     fi
@@ -570,6 +572,10 @@ BUILD_DIR=$(read_ini_by_key "BUILD_DIR")
 COMMIT_HASH=$(read_ini_by_key "COMMIT_HASH")
 COMMIT_HASH=${COMMIT_HASH:-none}
 EXPECTED_KERNEL=$(read_ini_by_key "EXPECTED_KERNEL")
+LAN_ADDR=$(read_ini_by_key "LAN_ADDR")
+LAN_ADDR=${LAN_ADDR:-192.168.1.1}
+LUCKY_VARIANT=$(read_ini_by_key "LUCKY_VARIANT")
+LUCKY_VARIANT=${LUCKY_VARIANT:-wanji_docker}
 
 resolve_config_fragments
 
@@ -587,6 +593,8 @@ DOCKER_STACK_PATCHES_ENABLED="$DOCKER_STACK_PATCHES_ENABLED" \
     DAED_PACKAGES_ENABLED="$DAED_PACKAGES_ENABLED" \
     HONK_PACKAGES_ENABLED="$HONK_PACKAGES_ENABLED" \
     LUCI_STACK="$LUCI_STACK" \
+    LAN_ADDR="$LAN_ADDR" \
+    LUCKY_VARIANT="$LUCKY_VARIANT" \
     "$BASE_PATH/update.sh" "$REPO_URL" "$REPO_BRANCH" "$BUILD_DIR" "$COMMIT_HASH"
 
 # 机型 files 覆盖层：wrt_core/files/<机型名>/ → 构建树 files/
@@ -602,7 +610,8 @@ remove_uhttpd_dependency
 
 cd "$BASE_PATH/../$BUILD_DIR"
 source "$BASE_PATH/modules/verify.sh"
-target_makefile="target/linux/mediatek/Makefile"
+target_board=$(sed -nE 's/^CONFIG_TARGET_([a-z0-9]+)=y$/\1/p' .config | head -n 1)
+target_makefile="target/linux/${target_board:-mediatek}/Makefile"
 verify_expected_kernel_version "$EXPECTED_KERNEL" "$target_makefile"
 make defconfig
 verify_apk_config

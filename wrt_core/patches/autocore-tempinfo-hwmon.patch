@@ -1,6 +1,6 @@
 --- a/package/emortal/autocore/files/tempinfo
 +++ b/package/emortal/autocore/files/tempinfo
-@@ -37,6 +37,26 @@
+@@ -37,6 +37,29 @@
  	;;
  esac
  
@@ -8,7 +8,10 @@
 +# nothing (no ACPI thermal zone, radio hwmon not under ieee80211).
 +if [ -z "$cpu_temp" ]; then
 +	for h in /sys/class/hwmon/hwmon*; do
-+		[ "$(cat "$h/name" 2>/dev/null)" = "coretemp" ] || continue
++		case "$(cat "$h/name" 2>/dev/null)" in
++		coretemp|zx279132_pvt|zx279133_pvt) ;;
++		*) continue ;;
++		esac
 +		for t in "$h"/temp*_input; do
 +			v=$(cat "$t" 2>/dev/null) || continue
 +			[ "$v" -gt "${cmax:-0}" ] && cmax=$v

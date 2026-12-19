@@ -116,10 +116,20 @@ PY
 
 
 resolve_latest_lucky_release() {
+    local variant="${1:-${LUCKY_VARIANT:-wanji_docker}}"
     local release_base_url="https://release.66666.host"
     local root_index
     local version_index
     local lucky_index
+
+    case "$variant" in
+        wanji|wanji_docker) ;;
+        *)
+            echo "错误：不支持的 Lucky 变体 '$variant'（仅支持 wanji 或 wanji_docker）。" >&2
+            return 1
+            ;;
+    esac
+
     root_index=$(mktemp)
     version_index=$(mktemp)
     lucky_index=$(mktemp)
@@ -172,7 +182,7 @@ PY
     fi
 
     local lucky_release_dir
-    lucky_release_dir=$(python3 - "$version_index" <<'PY'
+    lucky_release_dir=$(python3 - "$version_index" "$variant" <<'PY'
 import json
 import re
 import sys
@@ -180,33 +190,36 @@ import sys
 with open(sys.argv[1], encoding="utf-8") as stream:
     entries = json.load(stream)
 
+variant = sys.argv[2]
+pattern = re.compile(rf"[0-9]+(?:\.[0-9]+)+_{re.escape(variant)}")
 candidates = [
     entry for entry in entries
-    if entry.get("is_dir") and re.fullmatch(r"[0-9]+(?:\.[0-9]+)+_wanji_docker", entry.get("name", ""))
+    if entry.get("is_dir") and pattern.fullmatch(entry.get("name", ""))
 ]
 if not candidates:
     raise SystemExit(1)
 
+suffix = f"_{variant}"
 latest = max(
     candidates,
-    key=lambda entry: tuple(map(int, entry["name"].removesuffix("_wanji_docker").split("."))),
+    key=lambda entry: tuple(map(int, entry["name"].removesuffix(suffix).split("."))),
 )
 print(latest["name"])
 PY
     ) || {
-        echo "错误：$release_dir 中没有 wanji_docker 发布目录。" >&2
+        echo "错误：$release_dir 中没有 $variant 发布目录。" >&2
         rm -f "$root_index" "$version_index" "$lucky_index"
         return 1
     }
 
-    local lucky_version="${lucky_release_dir%_wanji_docker}"
+    local lucky_version="${lucky_release_dir%_${variant}}"
     if ! fetch_lucky_release_index "$release_base_url/$release_dir/$lucky_release_dir/" "$lucky_index"; then
         echo "错误：无法获取 Lucky 文件目录 $release_dir/$lucky_release_dir。" >&2
         rm -f "$root_index" "$version_index" "$lucky_index"
         return 1
     fi
 
-    if ! python3 - "$lucky_index" "$lucky_version" <<'PY'
+    if ! python3 - "$lucky_index" "$lucky_version" "$variant" <<'PY'
 import json
 import sys
 
@@ -214,10 +227,11 @@ with open(sys.argv[1], encoding="utf-8") as stream:
     entries = json.load(stream)
 
 version = sys.argv[2]
+variant = sys.argv[3]
 names = {entry.get("name") for entry in entries if not entry.get("is_dir")}
 required = {
-    f"lucky_{version}_Linux_arm64_wanji_docker.tar.gz",
-    f"lucky_{version}_Linux_x86_64_wanji_docker.tar.gz",
+    f"lucky_{version}_Linux_arm64_{variant}.tar.gz",
+    f"lucky_{version}_Linux_x86_64_{variant}.tar.gz",
 }
 missing = required - names
 if missing:
@@ -284,8 +298,9 @@ update_lucky() {
         return 0
     fi
 
+    local variant="${LUCKY_VARIANT:-wanji_docker}"
     local release_info
-    if ! release_info=$(resolve_latest_lucky_release); then
+    if ! release_info=$(resolve_latest_lucky_release "$variant"); then
         echo "Warning: Lucky 最新版本解析失败，保留上游下载配置。" >&2
         return 0
     fi
@@ -296,19 +311,20 @@ update_lucky() {
     IFS=$'\t' read -r release_dir lucky_release_dir lucky_version <<<"$release_info"
     local download_base_url="https://release.66666.host/$release_dir/$lucky_release_dir"
 
-    echo "正在更新 lucky Makefile: $release_dir/$lucky_release_dir..."
-    if ! python3 - "$makefile_path" "$lucky_version" "$download_base_url" <<'PY'
+    echo "正在更新 lucky Makefile ($variant): $release_dir/$lucky_release_dir..."
+    if ! python3 - "$makefile_path" "$lucky_version" "$download_base_url" "$variant" <<'PY'
 import pathlib
 import sys
 
 makefile = pathlib.Path(sys.argv[1])
 version = sys.argv[2]
 download_base_url = sys.argv[3].rstrip("/")
+variant = sys.argv[4]
 lines = makefile.read_text(encoding="utf-8").splitlines(keepends=True)
 
 assignments = {
     "PKG_VERSION": version,
-    "PKG_SOURCE": "$(PKG_NAME)_$(PKG_VERSION)_Linux_$(LUCKY_ARCH)_wanji_docker.tar.gz",
+    "PKG_SOURCE": f"$(PKG_NAME)_$(PKG_VERSION)_Linux_$(LUCKY_ARCH)_{variant}.tar.gz",
     "PKG_SOURCE_URL": download_base_url,
 }
 for name, value in assignments.items():
@@ -327,7 +343,7 @@ PY
         return 0
     fi
 
-    echo "lucky Makefile 已切换到 wanji_docker 版 Lucky $lucky_version：$download_base_url"
+    echo "lucky Makefile 已切换到 $variant 版 Lucky $lucky_version：$download_base_url"
 }
 
 

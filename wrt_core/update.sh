@@ -39,10 +39,19 @@ case "$LUCI_STACK" in
         exit 1
         ;;
 esac
-LAN_ADDR="192.168.1.1"
+LAN_ADDR=${LAN_ADDR:-192.168.1.1}
+LUCKY_VARIANT=${LUCKY_VARIANT:-wanji_docker}
 DOCKER_STACK_PATCHES_ENABLED=${DOCKER_STACK_PATCHES_ENABLED:-0}
 DAED_PACKAGES_ENABLED=${DAED_PACKAGES_ENABLED:-0}
 HONK_PACKAGES_ENABLED=${HONK_PACKAGES_ENABLED:-0}
+
+case "$LUCKY_VARIANT" in
+    wanji|wanji_docker) ;;
+    *)
+        echo "Error: LUCKY_VARIANT must be wanji or wanji_docker, got: $LUCKY_VARIANT" >&2
+        exit 1
+        ;;
+esac
 
 case "$DOCKER_STACK_PATCHES_ENABLED" in
     0|1) ;;

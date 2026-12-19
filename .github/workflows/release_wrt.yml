@@ -36,6 +36,7 @@ on:
           - x64_immwrt
           - nokia_040g_immwrt
           - velocloud_5x0_immwrt
+          - zte_sr1010_immwrt
       add_fragments:
         required: false
         description: Add config fragments, comma separated
@@ -205,7 +206,7 @@ jobs:
       - name: Get Kernel Verion
         run: |
           # 获取内核版本
-          KVER=$(grep -h -oP "^kernel.*" ./firmware/*.manifest | grep -oP "[4-6]\.[0-9]{1,3}\.[0-9]{1,3}" | sort -u | head -n 1)
+          KVER=$(grep -h -oP "^kernel.*" ./firmware/*.manifest | grep -oP "[4-7]\.[0-9]{1,3}\.[0-9]{1,3}" | sort -u | head -n 1)
           echo "KVER=${KVER:-unknown}" >> "$GITHUB_ENV"
 
       - name: Delete Old Cache
@@ -290,7 +291,8 @@ jobs:
           echo "源码：${{ env.BUILD_SRC }}" >> release_body.txt
           echo "Kernel: ${{ env.KVER }}" >> release_body.txt
           echo "WIFI密码: 12345678" >> release_body.txt
-          echo "LAN地址: 192.168.1.1" >> release_body.txt
+          LAN_IP=$(awk -F"=" '$1 == "LAN_ADDR" {print $2}' "./wrt_core/compilecfg/${{ inputs.model }}.ini")
+          echo "LAN地址: ${LAN_IP:-192.168.1.1}" >> release_body.txt
           if [[ -n "${KMOD_ARCHIVE:-}" ]]; then
             echo "KMOD归档: ${KMOD_ARCHIVE}" >> release_body.txt
           else

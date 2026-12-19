@@ -38,8 +38,8 @@ curl_retry() {
                 "$fixture_older_version" "$fixture_older_suffix" "$fixture_version" "$fixture_suffix" > "$output_file"
             ;;
         "$release_base/v${fixture_version}${fixture_suffix}/.lucky-browse.json?"*)
-            printf '[{"name":"%s_wanji_docker","is_dir":true,"mod_time":"2026-10-16T14:06:07Z"},{"name":"%s_wanji_docker","is_dir":true,"mod_time":"2026-10-14T11:21:03Z"}]\n' \
-                "$fixture_older_version" "$fixture_version" > "$output_file"
+            printf '[{"name":"%s_wanji_docker","is_dir":true,"mod_time":"2026-10-16T14:06:07Z"},{"name":"%s_wanji_docker","is_dir":true,"mod_time":"2026-10-14T11:21:03Z"},{"name":"%s_wanji","is_dir":true,"mod_time":"2026-10-16T14:06:07Z"},{"name":"%s_wanji","is_dir":true,"mod_time":"2026-10-14T11:21:03Z"}]\n' \
+                "$fixture_older_version" "$fixture_version" "$fixture_older_version" "$fixture_version" > "$output_file"
             ;;
         "$release_base/v${fixture_version}${fixture_suffix}/${fixture_version}_wanji_docker/.lucky-browse.json?"*)
             if [[ $fixture_mode == missing-package ]]; then
@@ -47,6 +47,15 @@ curl_retry() {
                     "$fixture_version" > "$output_file"
             else
                 printf '[{"name":"lucky_%s_Linux_arm64_wanji_docker.tar.gz","is_dir":false},{"name":"lucky_%s_Linux_x86_64_wanji_docker.tar.gz","is_dir":false}]\n' \
+                    "$fixture_version" "$fixture_version" > "$output_file"
+            fi
+            ;;
+        "$release_base/v${fixture_version}${fixture_suffix}/${fixture_version}_wanji/.lucky-browse.json?"*)
+            if [[ $fixture_mode == missing-package ]]; then
+                printf '[{"name":"lucky_%s_Linux_arm64_wanji.tar.gz","is_dir":false}]\n' \
+                    "$fixture_version" > "$output_file"
+            else
+                printf '[{"name":"lucky_%s_Linux_arm64_wanji.tar.gz","is_dir":false},{"name":"lucky_%s_Linux_x86_64_wanji.tar.gz","is_dir":false}]\n' \
                     "$fixture_version" "$fixture_version" > "$output_file"
             fi
             ;;
@@ -156,3 +165,13 @@ update_lucky > "$test_dir/update.log" 2>&1
 [[ $first_hash == "$(sha256sum "$makefile")" ]]
 grep -q 'Warning: Lucky' "$test_dir/update.log"
 echo "PASS: failed release discovery preserves the existing Makefile"
+
+fixture_mode=normal
+resolved=$(LUCKY_VARIANT=wanji resolve_latest_lucky_release)
+[[ $resolved == $'v3.1.4beta\t3.1.4_wanji\t3.1.4' ]]
+LUCKY_VARIANT=wanji update_lucky > "$test_dir/update-wanji.log" 2>&1
+for arch in arm64 x86_64; do
+    source_url=$(make --no-print-directory -f "$makefile" LUCKY_ARCH="$arch" print-source)
+    [[ $source_url == "$release_base/v3.1.4beta/3.1.4_wanji/lucky_3.1.4_Linux_${arch}_wanji.tar.gz" ]]
+done
+echo "PASS: LUCKY_VARIANT=wanji switches Makefile to the non-docker wanji package"
