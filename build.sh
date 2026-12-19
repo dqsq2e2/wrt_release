@@ -576,6 +576,8 @@ LAN_ADDR=$(read_ini_by_key "LAN_ADDR")
 LAN_ADDR=${LAN_ADDR:-192.168.1.1}
 LUCKY_VARIANT=$(read_ini_by_key "LUCKY_VARIANT")
 LUCKY_VARIANT=${LUCKY_VARIANT:-wanji_docker}
+SLIM_VANTAGE=$(read_ini_by_key "SLIM_VANTAGE")
+SLIM_VANTAGE=${SLIM_VANTAGE:-0}
 
 resolve_config_fragments
 
@@ -640,7 +642,13 @@ source "$BASE_PATH/modules/download_fixes.sh"
 preflight_download_sources
 source "$BASE_PATH/modules/image_build.sh"
 enable_ci_rootfs_reclamation
-make -j$(($(nproc) + 1)) || make -j1 V=s
+make -j$(($(nproc) + 1)) || {
+    make -j1 V=s || {
+        echo "=== Rootfs largest files (if present) ===" >&2
+        find build_dir/target-*/root-* -type f -printf '%s\t%p\n' 2>/dev/null | sort -nr | head -n 30 >&2 || true
+        exit 1
+    }
+}
 
 FIRMWARE_DIR="$BASE_PATH/../firmware"
 \rm -rf "$FIRMWARE_DIR"

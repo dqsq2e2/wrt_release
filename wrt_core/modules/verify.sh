@@ -121,25 +121,30 @@ verify_luci_stack_config() {
     local packages=(luci-app-store taskd luci-lib-taskd luci-lib-xterm)
     local excluded=()
 
-    case "$stack" in
-        istore)
-            packages+=(luci-theme-argon quickstart luci-app-quickstart kmod-md-mod luci-app-mini-diskmanager)
-            ;;
-        vantage)
-            packages+=(luci-theme-vantage luci-app-vantage luci-app-quickstart-network)
-            excluded+=(quickstart luci-app-quickstart luci-app-netwiz)
-            ;;
-    esac
-    if [[ $stack != none ]]; then
-        packages+=(luci-theme-aurora)
-    fi
-    if [[ -d "$(dirname "$config_path")/feeds/luci/modules/luci-base/ucode" ]]; then
-        packages+=(luci-theme-bootstrap)
+    if [[ ${SLIM_VANTAGE:-0} == "1" && $stack == vantage ]]; then
+        packages=(luci-theme-vantage luci-app-vantage)
+        excluded=(quickstart luci-app-quickstart luci-app-netwiz)
+    else
+        case "$stack" in
+            istore)
+                packages+=(luci-theme-argon quickstart luci-app-quickstart kmod-md-mod luci-app-mini-diskmanager)
+                ;;
+            vantage)
+                packages+=(luci-theme-vantage luci-app-vantage luci-app-quickstart-network)
+                excluded+=(quickstart luci-app-quickstart luci-app-netwiz)
+                ;;
+        esac
         if [[ $stack != none ]]; then
-            packages+=(luci-app-aurora-config luci-i18n-aurora-config-zh-cn)
+            packages+=(luci-theme-aurora)
         fi
-        if [[ $stack == istore ]]; then
-            packages+=(luci-app-argon-config luci-i18n-argon-config-zh-cn ucode-mod-math)
+        if [[ -d "$(dirname "$config_path")/feeds/luci/modules/luci-base/ucode" ]]; then
+            packages+=(luci-theme-bootstrap)
+            if [[ $stack != none ]]; then
+                packages+=(luci-app-aurora-config luci-i18n-aurora-config-zh-cn)
+            fi
+            if [[ $stack == istore ]]; then
+                packages+=(luci-app-argon-config luci-i18n-argon-config-zh-cn ucode-mod-math)
+            fi
         fi
     fi
 
