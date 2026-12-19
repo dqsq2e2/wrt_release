@@ -3,7 +3,7 @@ run-name: Upstream Watch - ${{ inputs.model || 'scheduled' }}
 
 on:
   schedule:
-    - cron: "17 */6 * * *"
+    - cron: "29 */6 * * *"
   push:
     branches:
       - main

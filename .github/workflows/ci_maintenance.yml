@@ -2,7 +2,7 @@ name: CI Maintenance
 
 on:
   schedule:
-    - cron: "23 20 * * *"
+    - cron: "37 20 * * *"
   workflow_dispatch:
 
 permissions:
@@ -100,7 +100,8 @@ jobs:
               while read -r tag; do
                 if [[ -n "$tag" ]]; then
                   echo "Deleting release: $tag"
-                  gh release delete "$tag" --cleanup-tag --yes
+                  gh release delete "$tag" --cleanup-tag --yes || \
+                    echo "WARN: release or tag already missing: $tag"
                 fi
               done
           done

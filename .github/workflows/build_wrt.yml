@@ -12,7 +12,6 @@ on:
         options:
           - aliyun_ap8220_immwrt
           - aliyun_ap8220_libwrt
-          - bq3588c_immwrt
           - cmcc_rax3000m_immwrt
           - S20L-WIFI-YES
           - S20P-WIFI-YES
@@ -87,10 +86,6 @@ jobs:
 
       - name: Build System Setup
         run: sudo bash wrt_core/setup_ci_environment.sh
-
-      - name: Install BQ3588C image build tools
-        if: inputs.model == 'bq3588c_immwrt'
-        run: sudo apt-get install -y e2fsprogs gdisk
 
       - name: Setup Node.js
         uses: actions/setup-node@v6
