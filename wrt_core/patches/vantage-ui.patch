@@ -1,8 +1,8 @@
 diff --git a/htdocs/luci-static/resources/menu-vantage.js b/htdocs/luci-static/resources/menu-vantage.js
-index 6686776..94dd739 100644
+index aaad477..f3f74d4 100644
 --- a/htdocs/luci-static/resources/menu-vantage.js
 +++ b/htdocs/luci-static/resources/menu-vantage.js
-@@ -152,6 +152,15 @@ const callLookRevert = rpc.declare({ object: 'uci', method: 'revert', params: [
+@@ -153,6 +153,27 @@ const callLookRevert = rpc.declare({ object: 'uci', method: 'revert', params: [
  /* 24px stroke icons, drawn for this theme: constant [tag, attributes] lists,
     built with createElementNS (no markup parsing, no user data) */
  const ICONS = {
@@ -15,10 +15,22 @@ index 6686776..94dd739 100644
 +	control: [ [ 'path', { d: 'M10 5H3M21 5h-7M14 3v4M8 10v4M8 12H3m9 0h9M12 19H3m13 0h5m-5-2v4' } ] ],
 +	store: [ [ 'path', { d: 'M4 10v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9M3 10l2-6h14l2 6' } ], [ 'path', { d: 'M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M9 20v-5h6v5' } ] ],
 +	network_guide: [ [ 'path', { d: 'm21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.21 1.21 0 0 0 1.72 0L21.64 5.36a1.21 1.21 0 0 0 0-1.72M14 7l3 3M5 6v4M3 8h4m12 6v4m-2-2h4' } ] ],
++	logs: [ [ 'path', { d: 'M14 3.5H7v17h10V8zM14 3.5V8h3M9.5 12.5h5M9.5 16h3.5' } ] ],
++	pkg: [ [ 'path', { d: 'M12 3 4 7.5v9L12 21l8-4.5v-9zM12 12l8-4.5M12 12v9M12 12 4 7.5' } ] ],
++	layers: [ [ 'path', { d: 'm12 3 9 4.5-9 4.5-9-4.5zM3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5' } ] ],
++	zap: [ [ 'path', { d: 'M13 2.5 4.5 13.5H12L11 21.5l8.5-11H12z' } ] ],
++	gauge: [ [ 'path', { d: 'M4 18a9 9 0 1 1 16 0M12 14l4-4' } ], [ 'circle', { cx: '12', cy: '14', r: '1.5' } ] ],
++	split: [ [ 'path', { d: 'M16 3.5h4.5V8M8 3.5H3.5V8M12 20.5v-7.2a4 4 0 0 0-1.2-2.8L3.5 3.5M20.5 3.5 14 10' } ] ],
++	rocket: [ [ 'path', { d: 'M4.5 16.5c-1.5 1.3-2 4.5-2 4.5s3.2-.5 4.5-2a2.1 2.1 0 0 0-2.5-2.5zM12 15l-3-3a22 22 0 0 1 2-4A13 13 0 0 1 21.5 2.5 13 13 0 0 1 16 13a22 22 0 0 1-4 2zM9 12H4.5s.5-2.7 2-3.8c1.5-1 4.5-.2 4.5-.2M12 15v4.5s2.7-.5 3.8-2c1-1.5.2-4.5.2-4.5' } ] ],
++	clover: [ [ 'path', { d: 'M12 12C9 9.5 8.5 4.5 12 4.5s3 5 0 7.5zm0 0c2.5-3 7.5-3.5 7.5 0s-5 3-7.5 0zm0 0c3 2.5 3.5 7.5 0 7.5s-3-5 0-7.5zm0 0c-2.5 3-7.5 3.5-7.5 0s5-3 7.5 0zM14.5 14.5 20 20' } ] ],
++	portmap: [ [ 'path', { d: 'M15 3.5h5.5V9M10.5 13.5 20.5 3.5M18 13v5.5a2 2 0 0 1-2 2H5.5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2H11' } ] ],
++	waypoints: [ [ 'circle', { cx: '12', cy: '4.5', r: '2.3' } ], [ 'circle', { cx: '4.5', cy: '12', r: '2.3' } ], [ 'circle', { cx: '19.5', cy: '12', r: '2.3' } ], [ 'circle', { cx: '12', cy: '19.5', r: '2.3' } ], [ 'path', { d: 'm10.3 6.2-4.1 4.1M6.8 12h10.4m-3.5 5.8 4.1-4.1' } ] ],
++	plug: [ [ 'path', { d: 'M12 21v-4.5M9 8V3M15 8V3M18 8v4.5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8z' } ] ],
++	power: [ [ 'path', { d: 'M12 3v9M18.36 6.64a9 9 0 1 1-12.73 0' } ] ],
  	monitor: [ [ 'rect', { x: '3', y: '4', width: '18', height: '13', rx: '2' } ], [ 'path', { d: 'M8 21h8M12 17v4' } ] ],
  	refresh: [ [ 'path', { d: 'M20 5v5h-5M4 19v-5h5M4 10a8 8 0 0 1 14-3l2 3M20 14a8 8 0 0 1-14 3l-2-3' } ] ],
  	lanports: [ [ 'path', { d: 'M6 4h12v3h3v12H3V7h3zM7 15v4m3-4v4m4-4v4m3-4v4' } ] ],
-@@ -201,12 +210,53 @@ function isStandalone(win) {
+@@ -202,12 +223,53 @@ function isStandalone(win) {
  }
  
  function iconFor(name) {
@@ -72,7 +84,7 @@ index 6686776..94dd739 100644
  const SVGNS = 'http://www.w3.org/2000/svg';
  
  /* SVG elements from constant descriptions (ICONS, chart defs, chart
-@@ -1328,6 +1378,16 @@ return baseclass.extend({
+@@ -1330,6 +1392,16 @@ return baseclass.extend({
  			.filter(c => c.name !== 'logout')
  			.map(c => {
  				const raw = admin.children[c.name];
@@ -89,7 +101,35 @@ index 6686776..94dd739 100644
  				const pages = ui.menu.getChildren(c).map(p => {
  					const rawPage = raw && raw.children && raw.children[p.name];
  					const title = _(p.title);
-@@ -1409,6 +1469,8 @@ return baseclass.extend({
+@@ -1355,10 +1427,23 @@ return baseclass.extend({
+ 		   loaded form takes precedence, including its translated labels. */
+ 		this.branchId = 0;
+ 		this.pageGlyph = {
+-			network: 'lanports', wireless: 'wireless', vantage_aps: 'apnode', routes: 'routes', dhcp: 'forwarding', dns: 'globe',
+-			diagnostics: 'status', firewall: 'wall', nftables: 'wall', overview: 'dashboard', processes: 'system', logs: 'page',
+-			realtime: 'statistics', channel_analysis: 'wireless', system: 'tune', admin: 'vpn', startup: 'shell',
+-			crontab: 'calendar', leds: 'bulb', flash: 'backup', reboot: 'reboot'
++			network: 'lanports', switch: 'lanports', 'switch-vlan': 'lanports',
++			wireless: 'wireless', vantage_aps: 'apnode', 'zte-mesh': 'apnode',
++			routes: 'routes', routesj: 'routes', 'device-gateway': 'split',
++			dhcp: 'forwarding', dns: 'globe', smartdns: 'globe', adguardhome: 'globe', mosdns: 'globe', ddns: 'globe', 'ddns-go': 'globe',
++			diagnostics: 'status', firewall: 'wall', nftables: 'wall', iptables: 'wall',
++			'zte-sqm': 'gauge', sqm: 'gauge',
++			overview: 'dashboard', dashboard: 'dashboard', processes: 'system', logs: 'logs',
++			realtime: 'statistics', channel_analysis: 'wireless', wireguard: 'vpn',
++			system: 'tune', admin: 'vpn', startup: 'shell', ttyd: 'shell',
++			crontab: 'calendar', leds: 'bulb', flash: 'backup', reboot: 'reboot',
++			cpufreq: 'zap', 'package-manager': 'pkg', plugins: 'services', 'zte-fwslot': 'layers', mounts: 'storage',
++			openclash: 'rocket', passwall: 'rocket', passwall2: 'rocket', homeproxy: 'rocket', mihomo: 'rocket', nikki: 'rocket', dae: 'rocket', daed: 'rocket',
++			lucky: 'clover', upnp: 'portmap',
++			easytier: 'waypoints', zerotier: 'waypoints', tailscale: 'waypoints',
++			wolultra: 'power', wol: 'power', wolplus: 'power',
++			ztc1control: 'plug',
++			installed: 'pkg', store: 'store', upload: 'backup', maintance: 'tune'
+ 		};
+ 		const tab = (key, title, subs) => ({ key, title, subs: subs || [] });
+ 		const section = (key, heading, title) => ({ key, heading: _(heading), title, subs: [] });
+@@ -1411,6 +1496,8 @@ return baseclass.extend({
  			this.tabHints['network/dhcp'] = combined;
  		}
  		this.renderRail();
@@ -98,7 +138,7 @@ index 6686776..94dd739 100644
  		this.watchPageTabs();
  		this.renderCrumbs();
  		this.renderTabs();
-@@ -1681,8 +1743,8 @@ return baseclass.extend({
+@@ -1683,8 +1770,8 @@ return baseclass.extend({
  		const parentId = 'vt-pages-' + this.cats.indexOf(cat);
  		if (inline) ul.setAttribute('id', parentId);
  		cat.pages.forEach((p, i) => {
@@ -109,7 +149,7 @@ index 6686776..94dd739 100644
  			const row = (segs, title, active, isSub) => {
  				const a = E('a', { 'href': L.url('admin', ...segs), 'class': inline || isSub ? 'vt-nav-page' : 'vt-fly-link', 'aria-current': active ? 'page' : null }, isSub ? [ title ] : [ svg(this.pageGlyph[p.name] || 'page', 16), E('span', {}, [ title ]) ]);
  				return E('div', { 'class': 'vt-nav-row' }, [ a, this.bookmark(segs, title) ]);
-@@ -1827,7 +1889,7 @@ return baseclass.extend({
+@@ -1829,7 +1916,7 @@ return baseclass.extend({
  		list.textContent = '';
  		this.granted = new Map();
  		for (const cat of this.cats) for (const p of cat.pages) {
@@ -118,7 +158,7 @@ index 6686776..94dd739 100644
  			this.granted.set(segs.join('/'), { segs, title: p.navTitle, label: cat.title + ' / ' + p.navTitle });
  			for (const tab of p.subs) {
  				const keys = segs.concat(tab.name);
-@@ -2282,7 +2344,7 @@ return baseclass.extend({
+@@ -2284,7 +2371,7 @@ return baseclass.extend({
  		for (const c of this.cats) {
  			if (c.leaf) add({ title: c.title, path: '', group: c.title, segs: [ 'admin', c.name ] });
  			for (const p of c.pages) {
@@ -128,10 +168,10 @@ index 6686776..94dd739 100644
  					for (const s of p.subs)
  						if (headingKey(s.title) !== headingKey(p.title))
 diff --git a/ucode/template/themes/vantage/header.ut b/ucode/template/themes/vantage/header.ut
-index 619a42a..8d0a84e 100644
+index 5223fbd..86fb24a 100644
 --- a/ucode/template/themes/vantage/header.ut
 +++ b/ucode/template/themes/vantage/header.ut
-@@ -146,6 +146,7 @@
+@@ -151,6 +151,7 @@
  {% endif %}
  <link rel="stylesheet" href="{{ media }}/vantage.css">
  <link rel="stylesheet" href="{{ media }}/icons.css">
