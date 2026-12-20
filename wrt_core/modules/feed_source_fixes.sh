@@ -509,6 +509,27 @@ fix_easytier_mk() {
 }
 
 
+fix_luci_dispatcher_ubus_fork() {
+    # uhttpd-mod-ucode loads luci.dispatcher once in the parent process before fork().
+    # Connecting to ubus at module import time shares one socket FD across all forked
+    # children, causing concurrent legacy Lua/CGI XHR bursts (e.g. OpenClash, EasyTier)
+    # to race on session.get() and spuriously return HTTP 403 ("Session expired") or hang.
+    local disp_path="$BUILD_DIR/feeds/luci/modules/luci-base/ucode/dispatcher.uc"
+    [ -f "$disp_path" ] || return 0
+    if grep -q '^let ubus = connect();$' "$disp_path" && grep -q '^dispatch = function(_http, path) {$' "$disp_path"; then
+        python3 - "$disp_path" <<'PY'
+import pathlib, sys
+p = pathlib.Path(sys.argv[1])
+s = p.read_text(encoding="utf-8")
+s2 = s.replace("let ubus = connect();\n", "let ubus;\n", 1)
+s2 = s2.replace("dispatch = function(_http, path) {\n", "dispatch = function(_http, path) {\n\tubus = ubus || connect();\n", 1)
+if s2 != s:
+    p.write_text(s2, encoding="utf-8")
+PY
+    fi
+}
+
+
 remove_tweaked_packages() {
     local target_mk="$BUILD_DIR/include/target.mk"
     if [ -f "$target_mk" ]; then
