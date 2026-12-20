@@ -1,8 +1,8 @@
 diff --git a/htdocs/luci-static/resources/menu-vantage.js b/htdocs/luci-static/resources/menu-vantage.js
-index aaad477..f3f74d4 100644
+index aaad477..12b393b 100644
 --- a/htdocs/luci-static/resources/menu-vantage.js
 +++ b/htdocs/luci-static/resources/menu-vantage.js
-@@ -153,6 +153,27 @@ const callLookRevert = rpc.declare({ object: 'uci', method: 'revert', params: [
+@@ -153,6 +153,28 @@ const callLookRevert = rpc.declare({ object: 'uci', method: 'revert', params: [
  /* 24px stroke icons, drawn for this theme: constant [tag, attributes] lists,
     built with createElementNS (no markup parsing, no user data) */
  const ICONS = {
@@ -22,7 +22,8 @@ index aaad477..f3f74d4 100644
 +	gauge: [ [ 'path', { d: 'M4 18a9 9 0 1 1 16 0M12 14l4-4' } ], [ 'circle', { cx: '12', cy: '14', r: '1.5' } ] ],
 +	split: [ [ 'path', { d: 'M16 3.5h4.5V8M8 3.5H3.5V8M12 20.5v-7.2a4 4 0 0 0-1.2-2.8L3.5 3.5M20.5 3.5 14 10' } ] ],
 +	rocket: [ [ 'path', { d: 'M4.5 16.5c-1.5 1.3-2 4.5-2 4.5s3.2-.5 4.5-2a2.1 2.1 0 0 0-2.5-2.5zM12 15l-3-3a22 22 0 0 1 2-4A13 13 0 0 1 21.5 2.5 13 13 0 0 1 16 13a22 22 0 0 1-4 2zM9 12H4.5s.5-2.7 2-3.8c1.5-1 4.5-.2 4.5-.2M12 15v4.5s2.7-.5 3.8-2c1-1.5.2-4.5.2-4.5' } ] ],
-+	clover: [ [ 'path', { d: 'M12 12C9 9.5 8.5 4.5 12 4.5s3 5 0 7.5zm0 0c2.5-3 7.5-3.5 7.5 0s-5 3-7.5 0zm0 0c3 2.5 3.5 7.5 0 7.5s-3-5 0-7.5zm0 0c-2.5 3-7.5 3.5-7.5 0s5-3 7.5 0zM14.5 14.5 20 20' } ] ],
++	cat: [ [ 'path', { d: 'M4.5 12.8V4.5l4.3 3c1-.3 2.1-.45 3.2-.45s2.2.15 3.2.45l4.3-3v8.3c0 4.3-3.3 7.5-7.5 7.5s-7.5-3.2-7.5-7.5Z' } ], [ 'path', { d: 'M9 12.8h.01M15 12.8h.01M10.8 15.6l1.2 1 1.2-1M3 13.5h2M19 13.5h2M3.5 16l1.8-.5M20.5 16l-1.8-.5' } ] ],
++	lucky: [ [ 'path', { d: 'M18.4 5.2C15 2.3 8.4 3 7.2 8.2c-.6 2.7.7 5 3.1 5.9' } ], [ 'path', { d: 'M10.3 12.5c.6-3 4.3-4.3 7-2.4 2.7 2 2.9 6.6.4 9.1-2.6 2.6-7.6 2.5-10.1-.5-1.3-1.5-1.9-3.3-1.9-5' } ] ],
 +	portmap: [ [ 'path', { d: 'M15 3.5h5.5V9M10.5 13.5 20.5 3.5M18 13v5.5a2 2 0 0 1-2 2H5.5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2H11' } ] ],
 +	waypoints: [ [ 'circle', { cx: '12', cy: '4.5', r: '2.3' } ], [ 'circle', { cx: '4.5', cy: '12', r: '2.3' } ], [ 'circle', { cx: '19.5', cy: '12', r: '2.3' } ], [ 'circle', { cx: '12', cy: '19.5', r: '2.3' } ], [ 'path', { d: 'm10.3 6.2-4.1 4.1M6.8 12h10.4m-3.5 5.8 4.1-4.1' } ] ],
 +	plug: [ [ 'path', { d: 'M12 21v-4.5M9 8V3M15 8V3M18 8v4.5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8z' } ] ],
@@ -30,7 +31,7 @@ index aaad477..f3f74d4 100644
  	monitor: [ [ 'rect', { x: '3', y: '4', width: '18', height: '13', rx: '2' } ], [ 'path', { d: 'M8 21h8M12 17v4' } ] ],
  	refresh: [ [ 'path', { d: 'M20 5v5h-5M4 19v-5h5M4 10a8 8 0 0 1 14-3l2 3M20 14a8 8 0 0 1-14 3l-2-3' } ] ],
  	lanports: [ [ 'path', { d: 'M6 4h12v3h3v12H3V7h3zM7 15v4m3-4v4m4-4v4m3-4v4' } ] ],
-@@ -202,12 +223,53 @@ function isStandalone(win) {
+@@ -202,12 +224,53 @@ function isStandalone(win) {
  }
  
  function iconFor(name) {
@@ -84,7 +85,7 @@ index aaad477..f3f74d4 100644
  const SVGNS = 'http://www.w3.org/2000/svg';
  
  /* SVG elements from constant descriptions (ICONS, chart defs, chart
-@@ -1330,6 +1392,16 @@ return baseclass.extend({
+@@ -1330,6 +1393,16 @@ return baseclass.extend({
  			.filter(c => c.name !== 'logout')
  			.map(c => {
  				const raw = admin.children[c.name];
@@ -101,7 +102,7 @@ index aaad477..f3f74d4 100644
  				const pages = ui.menu.getChildren(c).map(p => {
  					const rawPage = raw && raw.children && raw.children[p.name];
  					const title = _(p.title);
-@@ -1355,10 +1427,23 @@ return baseclass.extend({
+@@ -1355,10 +1428,23 @@ return baseclass.extend({
  		   loaded form takes precedence, including its translated labels. */
  		this.branchId = 0;
  		this.pageGlyph = {
@@ -120,8 +121,8 @@ index aaad477..f3f74d4 100644
 +			system: 'tune', admin: 'vpn', startup: 'shell', ttyd: 'shell',
 +			crontab: 'calendar', leds: 'bulb', flash: 'backup', reboot: 'reboot',
 +			cpufreq: 'zap', 'package-manager': 'pkg', plugins: 'services', 'zte-fwslot': 'layers', mounts: 'storage',
-+			openclash: 'rocket', passwall: 'rocket', passwall2: 'rocket', homeproxy: 'rocket', mihomo: 'rocket', nikki: 'rocket', dae: 'rocket', daed: 'rocket',
-+			lucky: 'clover', upnp: 'portmap',
++			openclash: 'cat', passwall: 'rocket', passwall2: 'rocket', homeproxy: 'rocket', mihomo: 'cat', nikki: 'cat', dae: 'rocket', daed: 'rocket',
++			lucky: 'lucky', upnp: 'portmap',
 +			easytier: 'waypoints', zerotier: 'waypoints', tailscale: 'waypoints',
 +			wolultra: 'power', wol: 'power', wolplus: 'power',
 +			ztc1control: 'plug',
@@ -129,7 +130,7 @@ index aaad477..f3f74d4 100644
  		};
  		const tab = (key, title, subs) => ({ key, title, subs: subs || [] });
  		const section = (key, heading, title) => ({ key, heading: _(heading), title, subs: [] });
-@@ -1411,6 +1496,8 @@ return baseclass.extend({
+@@ -1411,6 +1497,8 @@ return baseclass.extend({
  			this.tabHints['network/dhcp'] = combined;
  		}
  		this.renderRail();
@@ -138,7 +139,7 @@ index aaad477..f3f74d4 100644
  		this.watchPageTabs();
  		this.renderCrumbs();
  		this.renderTabs();
-@@ -1683,8 +1770,8 @@ return baseclass.extend({
+@@ -1683,8 +1771,8 @@ return baseclass.extend({
  		const parentId = 'vt-pages-' + this.cats.indexOf(cat);
  		if (inline) ul.setAttribute('id', parentId);
  		cat.pages.forEach((p, i) => {
@@ -149,7 +150,7 @@ index aaad477..f3f74d4 100644
  			const row = (segs, title, active, isSub) => {
  				const a = E('a', { 'href': L.url('admin', ...segs), 'class': inline || isSub ? 'vt-nav-page' : 'vt-fly-link', 'aria-current': active ? 'page' : null }, isSub ? [ title ] : [ svg(this.pageGlyph[p.name] || 'page', 16), E('span', {}, [ title ]) ]);
  				return E('div', { 'class': 'vt-nav-row' }, [ a, this.bookmark(segs, title) ]);
-@@ -1829,7 +1916,7 @@ return baseclass.extend({
+@@ -1829,7 +1917,7 @@ return baseclass.extend({
  		list.textContent = '';
  		this.granted = new Map();
  		for (const cat of this.cats) for (const p of cat.pages) {
@@ -158,7 +159,7 @@ index aaad477..f3f74d4 100644
  			this.granted.set(segs.join('/'), { segs, title: p.navTitle, label: cat.title + ' / ' + p.navTitle });
  			for (const tab of p.subs) {
  				const keys = segs.concat(tab.name);
-@@ -2284,7 +2371,7 @@ return baseclass.extend({
+@@ -2284,7 +2372,7 @@ return baseclass.extend({
  		for (const c of this.cats) {
  			if (c.leaf) add({ title: c.title, path: '', group: c.title, segs: [ 'admin', c.name ] });
  			for (const p of c.pages) {
