@@ -58,3 +58,8 @@
 		flex: 1 1 auto;
 	}
 }
+
+/* Hide empty card wrappers that only hold LuCI form.HiddenValue widgets (e.g. cpufreq global.set). */
+.cbi-section:has(> .cbi-section-node > .cbi-value[data-widget="CBI.HiddenValue"]):not(:has(> :not(.cbi-section-node))):not(:has(> .cbi-section-node > :not(.cbi-value[data-widget="CBI.HiddenValue"]))) {
+	display: none;
+}

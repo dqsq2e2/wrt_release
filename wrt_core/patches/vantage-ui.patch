@@ -135,7 +135,7 @@ index 619a42a..8d0a84e 100644
  {% endif %}
  <link rel="stylesheet" href="{{ media }}/vantage.css">
  <link rel="stylesheet" href="{{ media }}/icons.css">
-+<link rel="stylesheet" href="{{ media }}/istore-tabs.css?v=1">
++<link rel="stylesheet" href="{{ media }}/istore-tabs.css?v=2">
  <script src="{{ media }}/text.js"></script>
  <link rel="icon" href="{{ media }}/logo.svg" type="image/svg+xml">
  <script src="{{ entityencode(dispatcher.build_url('admin/translations', dispatcher.lang), true) }}"></script>
