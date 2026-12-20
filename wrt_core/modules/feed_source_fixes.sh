@@ -123,9 +123,9 @@ resolve_latest_lucky_release() {
     local lucky_index
 
     case "$variant" in
-        lucky|wanji|wanji_docker) ;;
+        lucky|wanji|wanji_docker|xiaojv|xiaojv_waf) ;;
         *)
-            echo "错误：不支持的 Lucky 变体 '$variant'（仅支持 lucky、wanji 或 wanji_docker）。" >&2
+            echo "错误：不支持的 Lucky 变体 '$variant'（仅支持 lucky、wanji、wanji_docker、xiaojv 或 xiaojv_waf）。" >&2
             return 1
             ;;
     esac

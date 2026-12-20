@@ -46,9 +46,9 @@ DAED_PACKAGES_ENABLED=${DAED_PACKAGES_ENABLED:-0}
 HONK_PACKAGES_ENABLED=${HONK_PACKAGES_ENABLED:-0}
 
 case "$LUCKY_VARIANT" in
-    lucky|wanji|wanji_docker) ;;
+    lucky|wanji|wanji_docker|xiaojv|xiaojv_waf) ;;
     *)
-        echo "Error: LUCKY_VARIANT must be lucky, wanji or wanji_docker, got: $LUCKY_VARIANT" >&2
+        echo "Error: LUCKY_VARIANT must be lucky, wanji, wanji_docker, xiaojv or xiaojv_waf, got: $LUCKY_VARIANT" >&2
         exit 1
         ;;
 esac
