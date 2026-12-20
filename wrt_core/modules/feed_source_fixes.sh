@@ -123,9 +123,9 @@ resolve_latest_lucky_release() {
     local lucky_index
 
     case "$variant" in
-        wanji|wanji_docker) ;;
+        lucky|wanji|wanji_docker) ;;
         *)
-            echo "错误：不支持的 Lucky 变体 '$variant'（仅支持 wanji 或 wanji_docker）。" >&2
+            echo "错误：不支持的 Lucky 变体 '$variant'（仅支持 lucky、wanji 或 wanji_docker）。" >&2
             return 1
             ;;
     esac
@@ -229,10 +229,17 @@ with open(sys.argv[1], encoding="utf-8") as stream:
 version = sys.argv[2]
 variant = sys.argv[3]
 names = {entry.get("name") for entry in entries if not entry.get("is_dir")}
-required = {
-    f"lucky_{version}_Linux_arm64_{variant}.tar.gz",
-    f"lucky_{version}_Linux_x86_64_{variant}.tar.gz",
-}
+required = (
+    {
+        f"lucky_{version}_Linux_arm64.tar.gz",
+        f"lucky_{version}_Linux_x86_64.tar.gz",
+    }
+    if variant == "lucky"
+    else {
+        f"lucky_{version}_Linux_arm64_{variant}.tar.gz",
+        f"lucky_{version}_Linux_x86_64_{variant}.tar.gz",
+    }
+)
 missing = required - names
 if missing:
     print("缺少 Lucky 架构包: " + ", ".join(sorted(missing)), file=sys.stderr)
@@ -322,9 +329,14 @@ download_base_url = sys.argv[3].rstrip("/")
 variant = sys.argv[4]
 lines = makefile.read_text(encoding="utf-8").splitlines(keepends=True)
 
+pkg_source = (
+    "$(PKG_NAME)_$(PKG_VERSION)_Linux_$(LUCKY_ARCH).tar.gz"
+    if variant == "lucky"
+    else f"$(PKG_NAME)_$(PKG_VERSION)_Linux_$(LUCKY_ARCH)_{variant}.tar.gz"
+)
 assignments = {
     "PKG_VERSION": version,
-    "PKG_SOURCE": f"$(PKG_NAME)_$(PKG_VERSION)_Linux_$(LUCKY_ARCH)_{variant}.tar.gz",
+    "PKG_SOURCE": pkg_source,
     "PKG_SOURCE_URL": download_base_url,
 }
 for name, value in assignments.items():
