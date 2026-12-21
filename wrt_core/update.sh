@@ -41,6 +41,7 @@ case "$LUCI_STACK" in
 esac
 LAN_ADDR=${LAN_ADDR:-192.168.1.1}
 LUCKY_VARIANT=${LUCKY_VARIANT:-wanji_docker}
+SLIM_OPENCLASH=${SLIM_OPENCLASH:-0}
 DOCKER_STACK_PATCHES_ENABLED=${DOCKER_STACK_PATCHES_ENABLED:-0}
 DAED_PACKAGES_ENABLED=${DAED_PACKAGES_ENABLED:-0}
 HONK_PACKAGES_ENABLED=${HONK_PACKAGES_ENABLED:-0}
@@ -49,6 +50,14 @@ case "$LUCKY_VARIANT" in
     lucky|wanji|wanji_docker|xiaojv|xiaojv_waf) ;;
     *)
         echo "Error: LUCKY_VARIANT must be lucky, wanji, wanji_docker, xiaojv or xiaojv_waf, got: $LUCKY_VARIANT" >&2
+        exit 1
+        ;;
+esac
+
+case "$SLIM_OPENCLASH" in
+    0|1) ;;
+    *)
+        echo "Error: SLIM_OPENCLASH must be 0 or 1, got: $SLIM_OPENCLASH" >&2
         exit 1
         ;;
 esac
@@ -164,6 +173,9 @@ stage_pre_install_source_fixes() {
     add_timecontrol
     add_quickfile
     update_lucky
+    if [[ $SLIM_OPENCLASH == 1 ]]; then
+        trim_openclash_geosite
+    fi
     update_smartdns
     update_mwan3_fw4
     if docker_stack_patches_enabled; then

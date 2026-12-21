@@ -395,6 +395,19 @@ fix_mkpkg_format_invalid() {
 }
 
 
+trim_openclash_geosite() {
+    local custom_feed_worktree_dir
+    local geosite_file
+
+    custom_feed_worktree_dir=$(get_custom_feed_worktree_dir)
+    geosite_file="$custom_feed_worktree_dir/luci-app-openclash/root/etc/openclash/GeoSite.dat"
+    if [ -f "$geosite_file" ]; then
+        rm -f "$geosite_file"
+        echo "SLIM_OPENCLASH=1: 已移除预置只读 GeoSite.dat（运行时按需自动下载至可写 overlay，节省约 3.3 MiB 压缩空间）。"
+    fi
+}
+
+
 update_tcping() {
     local tcping_path="$(get_custom_feed_worktree_dir)/tcping/Makefile"
     local url="https://raw.githubusercontent.com/Openwrt-Passwall/openwrt-passwall-packages/refs/heads/main/tcping/Makefile"
