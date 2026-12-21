@@ -174,7 +174,6 @@ stage_pre_install_source_fixes() {
     set_nginx_default_config
     update_uwsgi_limit_as
     update_nginx_ubus_module
-    check_default_settings
     verify_native_apk_repository_support
     fix_easytier_mk
     fix_luci_dispatcher_ubus_fork

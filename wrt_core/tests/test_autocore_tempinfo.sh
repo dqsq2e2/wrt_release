@@ -16,9 +16,8 @@ tempinfo="$BUILD_DIR/package/emortal/autocore/files/tempinfo"
 mkdir -p "$(dirname "$tempinfo")" "$test_dir"/{net,thermal,ieee80211,bin}
 sed 's/\r$//' "$1" > "$tempinfo"
 
-mkdir -p "$BUILD_DIR/include" "$BUILD_DIR/package/emortal/default-settings/files"
+mkdir -p "$BUILD_DIR/include"
 printf 'VERSION_REPO:=https://downloads.openwrt.org\n' > "$BUILD_DIR/include/version.mk"
-printf '#!/bin/sh\n' > "$BUILD_DIR/package/emortal/default-settings/files/99-default-settings-chinese"
 THEME_SET=argon
 fix_default_set > "$test_dir/default-set.log" 2>&1
 grep -q 'local mtwifi_present=0' "$tempinfo"

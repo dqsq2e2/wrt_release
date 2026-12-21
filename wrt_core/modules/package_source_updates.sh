@@ -33,29 +33,6 @@ restrict_x64_node_host_binary() {
 }
 
 
-check_default_settings() {
-    local settings_dir="$BUILD_DIR/package/emortal/default-settings"
-    if [ -z "$(find "$BUILD_DIR/package" -type d -name "default-settings" -print -quit 2>/dev/null)" ]; then
-        echo "在 $BUILD_DIR/package 中未找到 default-settings 目录，正在从 immortalwrt 仓库克隆..."
-        local tmp_dir
-        tmp_dir=$(mktemp -d)
-        if git_retry clone --depth 1 --filter=blob:none --sparse https://github.com/immortalwrt/immortalwrt.git "$tmp_dir"; then
-            pushd "$tmp_dir" >/dev/null
-            git_retry sparse-checkout set package/emortal/default-settings
-            mkdir -p "$(dirname "$settings_dir")"
-            mv package/emortal/default-settings "$settings_dir"
-            popd >/dev/null
-            rm -rf "$tmp_dir"
-            echo "default-settings 克隆并移动成功。"
-        else
-            echo "错误：克隆 immortalwrt 仓库失败" >&2
-            rm -rf "$tmp_dir"
-            exit 1
-        fi
-    fi
-}
-
-
 add_ax6600_led() {
     local athena_led_dir="$BUILD_DIR/package/emortal/luci-app-athena-led"
     local repo_url="https://github.com/NONGFAH/luci-app-athena-led.git"

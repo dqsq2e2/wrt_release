@@ -53,8 +53,8 @@ disable_default_apk_mirror() {
     local settings_path="$BUILD_DIR/package/emortal/default-settings/files/99-default-settings-chinese"
 
     if [ ! -f "$settings_path" ]; then
-        echo "错误：当前源码缺少 99-default-settings-chinese。" >&2
-        return 1
+        echo "源码不含 default-settings，保留 OpenWrt 官方软件源。"
+        return 0
     fi
 
     python3 - "$settings_path" <<'PY'

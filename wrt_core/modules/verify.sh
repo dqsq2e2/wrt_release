@@ -21,7 +21,7 @@ verify_native_apk_repository_support() {
         return 1
     fi
 
-    if [ ! -f "$default_settings_chinese" ] ||
+    if [ -f "$default_settings_chinese" ] &&
        grep -qE 'mirrors\.vsean\.net/openwrt|downloads\.immortalwrt\.org,\$apk_mirror' "$default_settings_chinese"; then
         echo "错误：源码仍会把 APK 官方仓库替换为国内镜像。" >&2
         return 1

@@ -1,5 +1,30 @@
 #!/bin/sh
 
+# 默认中文语言（若板级脚本未指定则设为 auto，跟随浏览器语言）
+if [ -z "$(uci -q get luci.main.lang)" ]; then
+    uci set luci.main.lang='auto'
+    uci commit luci
+fi
+
+# 默认北京时间与国内 NTP（仅在仍为默认 UTC 时设置，不覆盖已有配置）
+tz="$(uci -q get system.@system[0].timezone)"
+zn="$(uci -q get system.@system[0].zonename)"
+if [ -z "$tz" ] || [ "$tz" = "UTC" ]; then
+    uci set system.@system[0].timezone='CST-8'
+fi
+if [ -z "$zn" ] || [ "$zn" = "UTC" ]; then
+    uci set system.@system[0].zonename='Asia/Shanghai'
+fi
+if uci -q get system.ntp >/dev/null &&
+   ! uci -q get system.ntp.server | grep -qE 'ntp\.tencent\.com|ntp1\.aliyun\.com|cn\.ntp\.org\.cn'; then
+    uci -q delete system.ntp.server
+    uci add_list system.ntp.server='ntp.tencent.com'
+    uci add_list system.ntp.server='ntp1.aliyun.com'
+    uci add_list system.ntp.server='ntp.ntsc.ac.cn'
+    uci add_list system.ntp.server='cn.ntp.org.cn'
+fi
+uci commit system
+
 # 检查当前nf_conntrack_max值是否小于65536，若更小则修改
 current_value=$(sysctl -n net.netfilter.nf_conntrack_max)
 if [ "$current_value" -lt 65535 ]; then
