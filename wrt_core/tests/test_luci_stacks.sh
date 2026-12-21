@@ -60,6 +60,12 @@ for package in \
     fi
     grep -Fq -- "$package" "$tmp/sr1010-missing.log"
 done
+for setting in \
+    CONFIG_PACKAGE_TAR_POSIX_ACL=n CONFIG_PACKAGE_TAR_XATTR=n \
+    CONFIG_PACKAGE_TAR_BZIP2=n CONFIG_PACKAGE_TAR_GZIP=y \
+    CONFIG_PACKAGE_TAR_XZ=n CONFIG_PACKAGE_TAR_ZSTD=n; do
+    grep -qx "$setting" "$tmp/sr1010.config"
+done
 echo 'PASS: slim SR1010 Vantage retains app and runtime dependencies'
 
 # Run the real build entry through its post-defconfig checks.
