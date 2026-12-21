@@ -95,7 +95,7 @@ index aaad477..417fa9d1 100644
  	});
  	(ICONS[name] || ICONS.generic).forEach(part => s.appendChild(svgEl(part[0], part[1])));
 +	if (name === 'network_guide') {
-+		s.style.fill = '#fb6340';
++		s.style.fill = 'currentColor';
 +		s.style.stroke = 'none';
 +		s.firstElementChild.setAttribute('fill-rule', 'evenodd');
 +	}
@@ -127,7 +127,7 @@ index aaad477..417fa9d1 100644
 -			diagnostics: 'status', firewall: 'wall', nftables: 'wall', overview: 'dashboard', processes: 'system', logs: 'page',
 -			realtime: 'statistics', channel_analysis: 'wireless', system: 'tune', admin: 'vpn', startup: 'shell',
 -			crontab: 'calendar', leds: 'bulb', flash: 'backup', reboot: 'reboot'
-+			network: 'lanports', switch: 'lanports', 'switch-vlan': 'lanports',
++			network: 'lanports', interfaceconfig: 'lanports', switch: 'lanports', 'switch-vlan': 'lanports',
 +			wireless: 'wireless', vantage_aps: 'apnode', 'zte-mesh': 'apnode',
 +			routes: 'routes', routesj: 'routes', 'device-gateway': 'split',
 +			dhcp: 'forwarding', dns: 'globe', smartdns: 'globe', adguardhome: 'globe', mosdns: 'globe', ddns: 'globe', 'ddns-go': 'globe',

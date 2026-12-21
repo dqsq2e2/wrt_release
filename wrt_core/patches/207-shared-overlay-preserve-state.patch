@@ -1,0 +1,53 @@
+Subject: libfstools: preserve a populated shared overlay without a state marker
+
+Backport the overlay state handling from LEDE ecbe30a4b2a9
+and ZWRT 059f07c8b3f2.
+
+--- a/libfstools/overlay.c
++++ b/libfstools/overlay.c
+@@ -549,6 +549,30 @@
+ 	close(fd);
+ }
+
++static bool shared_overlay_upper_has_data(const char *dir)
++{
++	char upper[128];
++	struct dirent *entry;
++	DIR *d;
++	bool has_data = false;
++
++	snprintf(upper, sizeof(upper), "%s/upper", dir);
++	d = opendir(upper);
++	if (!d)
++		return false;
++
++	while ((entry = readdir(d))) {
++		if (!strcmp(entry->d_name, ".") || !strcmp(entry->d_name, "..") ||
++		    !strcmp(entry->d_name, "sysupgrade.tgz"))
++			continue;
++		has_data = true;
++		break;
++	}
++	closedir(d);
++
++	return has_data;
++}
++
+ int mount_overlay(struct volume *v)
+ {
+ 	const char *overlay_mp = "/tmp/overlay";
+@@ -598,6 +622,14 @@
+
+ 	switch (fs_state_get(ovl_data)) {
+ 	case FS_STATE_UNKNOWN:
++		/* An early reboot can leave settings without the state marker. */
++		if (fs_shared_overlay() && shared_overlay_upper_has_data(ovl_data)) {
++			ULOG_WARN("preserving %s/upper with missing overlay state\n",
++				  ovl_data);
++			if (fs_state_set(ovl_data, FS_STATE_READY))
++				ULOG_ERR("could not mark preserved overlay as ready: %m\n");
++			break;
++		}
+ 		fs_state_set(ovl_data, FS_STATE_PENDING);
+ 		if (fs_state_get(ovl_data) != FS_STATE_PENDING) {
+ 			ULOG_ERR("unable to set filesystem state\n");
