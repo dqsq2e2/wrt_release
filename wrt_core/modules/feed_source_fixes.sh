@@ -407,6 +407,18 @@ trim_openclash_geosite() {
     fi
 }
 
+trim_openclash_zashboard() {
+    local custom_feed_worktree_dir
+    local zashboard_dir
+
+    custom_feed_worktree_dir=$(get_custom_feed_worktree_dir)
+    zashboard_dir="$custom_feed_worktree_dir/luci-app-openclash/root/usr/share/openclash/ui/zashboard"
+    if [ -d "$zashboard_dir" ]; then
+        rm -rf -- "$zashboard_dir"
+        echo "SLIM_OPENCLASH=1: 已移除预置 zashboard 面板（默认保留 metacubexd，可在 OpenClash 中按需下载其他面板）。"
+    fi
+}
+
 
 update_tcping() {
     local tcping_path="$(get_custom_feed_worktree_dir)/tcping/Makefile"

@@ -175,6 +175,7 @@ stage_pre_install_source_fixes() {
     update_lucky
     if [[ $SLIM_OPENCLASH == 1 ]]; then
         trim_openclash_geosite
+        trim_openclash_zashboard
     fi
     update_smartdns
     update_mwan3_fw4
