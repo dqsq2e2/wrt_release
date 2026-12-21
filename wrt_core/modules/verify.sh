@@ -122,7 +122,11 @@ verify_luci_stack_config() {
     local excluded=()
 
     if [[ ${SLIM_VANTAGE:-0} == "1" && $stack == vantage ]]; then
-        packages=(luci-theme-vantage luci-app-vantage)
+        packages=(
+            luci-theme-vantage luci-app-vantage luci-app-quickstart-network
+            luci-app-store taskd luci-lib-taskd luci-lib-xterm
+            curl libuci-lua tar mount-utils coreutils coreutils-stty script-utils
+        )
         excluded=(quickstart luci-app-quickstart luci-app-netwiz)
     else
         case "$stack" in

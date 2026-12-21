@@ -39,6 +39,29 @@ for stack in istore vantage none; do
 done
 echo 'PASS: selected stacks provide the required themes and packages'
 
+# SR1010 uses the slim Vantage path, which must retain the requested apps and
+# every runtime package required by iStore and its task service.
+{
+    sed 's/\r$//' "$base/deconfig/compile_base.config"
+    sed 's/\r$//' "$base/deconfig/fragments/vantage.config"
+    sed 's/\r$//' "$base/deconfig/fragments/zte_sr1010.config"
+} > "$tmp/sr1010.config"
+SLIM_VANTAGE=1 verify_luci_stack_config "$tmp/sr1010.config" vantage
+for package in \
+    luci-theme-vantage luci-app-vantage luci-app-quickstart-network \
+    luci-app-store taskd luci-lib-taskd luci-lib-xterm \
+    curl libuci-lua tar mount-utils coreutils coreutils-stty script-utils; do
+    grep -qx "CONFIG_PACKAGE_${package}=y" "$tmp/sr1010.config"
+    grep -vx "CONFIG_PACKAGE_${package}=y" "$tmp/sr1010.config" > "$tmp/sr1010-missing.config"
+    if SLIM_VANTAGE=1 verify_luci_stack_config "$tmp/sr1010-missing.config" vantage \
+        > "$tmp/sr1010-missing.log" 2>&1; then
+        echo "FAIL: slim SR1010 Vantage accepted a config without $package" >&2
+        exit 1
+    fi
+    grep -Fq -- "$package" "$tmp/sr1010-missing.log"
+done
+echo 'PASS: slim SR1010 Vantage retains app and runtime dependencies'
+
 # Run the real build entry through its post-defconfig checks.
 project="$tmp/project"
 mkdir -p "$project/wrt_core/modules" "$tmp/bin"
@@ -67,26 +90,27 @@ SH
 chmod +x "$project/wrt_core/update.sh" "$tmp/bin/make"
 
 debug_build() {
-    (cd "$project" && PATH="$tmp/bin:$PATH" bash build.sh MEDIATEK-WIFI-NO debug)
+    (cd "$project" && PATH="$tmp/bin:$PATH" bash build.sh S20-WIFI-NO debug)
 }
 
 debug_build > "$tmp/debug-default"
-grep -qx istore "$project/owrt/stack"
-grep -qx CONFIG_PACKAGE_luci-app-store=y "$project/owrt/.config"
-grep -qx CONFIG_PACKAGE_luci-app-quickstart=y "$project/owrt/.config"
+grep -qx istore "$project/immortalwrt/stack"
+grep -qx CONFIG_PACKAGE_luci-app-store=y "$project/immortalwrt/.config"
+grep -qx CONFIG_PACKAGE_luci-app-quickstart=y "$project/immortalwrt/.config"
 ADD_CONFIG_FRAGMENTS=vantage REMOVE_CONFIG_FRAGMENTS=istore debug_build > "$tmp/debug-vantage"
-grep -qx vantage "$project/owrt/stack"
-grep -qx CONFIG_PACKAGE_luci-app-store=y "$project/owrt/.config"
-grep -qx CONFIG_PACKAGE_luci-app-quickstart-network=y "$project/owrt/.config"
-if grep -Eq '^CONFIG_PACKAGE_(quickstart|luci-app-quickstart|luci-app-netwiz|luci-theme-argon)=y$' "$project/owrt/.config"; then
+grep -qx vantage "$project/immortalwrt/stack"
+grep -qx CONFIG_PACKAGE_luci-app-store=y "$project/immortalwrt/.config"
+grep -qx CONFIG_PACKAGE_luci-app-quickstart-network=y "$project/immortalwrt/.config"
+if grep -Eq '^CONFIG_PACKAGE_(quickstart|luci-app-quickstart|luci-app-netwiz|luci-theme-argon)=y$' "$project/immortalwrt/.config"; then
     echo 'FAIL: Vantage build includes the full QuickStart or NetWiz' >&2
     exit 1
 fi
 REMOVE_CONFIG_FRAGMENTS=istore debug_build > "$tmp/debug-none"
-grep -qx none "$project/owrt/stack"
-grep -qx CONFIG_PACKAGE_luci-app-store=y "$project/owrt/.config"
+grep -qx none "$project/immortalwrt/stack"
+grep -qx CONFIG_PACKAGE_luci-app-store=y "$project/immortalwrt/.config"
 
-for package in luci-theme-vantage luci-app-quickstart-network luci-app-store apk-openssl; do
+for package in \
+    luci-theme-vantage luci-app-quickstart-network luci-app-store apk-openssl; do
     if ADD_CONFIG_FRAGMENTS=vantage REMOVE_CONFIG_FRAGMENTS=istore DROP_PACKAGE="$package" \
         debug_build > "$tmp/debug-missing" 2>&1; then
         echo "FAIL: build accepted a config without $package" >&2
