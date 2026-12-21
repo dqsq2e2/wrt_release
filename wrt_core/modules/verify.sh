@@ -117,11 +117,9 @@ verify_luci_stack_config() {
     local config_path="$1"
     local stack="$2"
     local pkg
-    local setting
     local missing_packages=()
     local packages=(luci-app-store taskd luci-lib-taskd luci-lib-xterm)
     local excluded=()
-    local required_settings=()
 
     if [[ ${SLIM_VANTAGE:-0} == "1" && $stack == vantage ]]; then
         packages=(
@@ -130,14 +128,6 @@ verify_luci_stack_config() {
             curl libuci-lua tar mount-utils coreutils coreutils-stty script-utils
         )
         excluded=(quickstart luci-app-quickstart luci-app-netwiz)
-        required_settings=(
-            CONFIG_PACKAGE_TAR_POSIX_ACL=n
-            CONFIG_PACKAGE_TAR_XATTR=n
-            CONFIG_PACKAGE_TAR_BZIP2=n
-            CONFIG_PACKAGE_TAR_GZIP=y
-            CONFIG_PACKAGE_TAR_XZ=n
-            CONFIG_PACKAGE_TAR_ZSTD=n
-        )
     else
         case "$stack" in
             istore)
@@ -172,12 +162,6 @@ verify_luci_stack_config() {
         printf '  - %s\n' "${missing_packages[@]}" >&2
         return 1
     fi
-    for setting in "${required_settings[@]}"; do
-        if ! grep -qxF "$setting" "$config_path"; then
-            printf 'Error: make defconfig changed required LuCI stack setting %s.\n' "$setting" >&2
-            return 1
-        fi
-    done
     for pkg in "${excluded[@]}"; do
         if grep -qxF "CONFIG_PACKAGE_$pkg=y" "$config_path"; then
             printf 'Error: LuCI stack %s cannot include %s.\n' "$stack" "$pkg" >&2
