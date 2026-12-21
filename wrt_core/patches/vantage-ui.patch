@@ -120,7 +120,7 @@ index aaad477..12b393b 100644
 +			realtime: 'statistics', channel_analysis: 'wireless', wireguard: 'vpn',
 +			system: 'tune', admin: 'vpn', startup: 'shell', ttyd: 'shell',
 +			crontab: 'calendar', leds: 'bulb', flash: 'backup', reboot: 'reboot',
-+			cpufreq: 'zap', 'package-manager': 'pkg', plugins: 'services', 'zte-fwslot': 'layers', mounts: 'storage', ksmbd: 'storage', samba4: 'storage',
++			cpufreq: 'zap', 'package-manager': 'pkg', plugins: 'services', 'zte-fwslot': 'layers', mounts: 'storage', 'mini-diskmanager': 'storage', ksmbd: 'storage', samba4: 'storage',
 +			openclash: 'cat', passwall: 'rocket', passwall2: 'rocket', homeproxy: 'rocket', mihomo: 'cat', nikki: 'cat', dae: 'rocket', daed: 'rocket',
 +			lucky: 'lucky', upnp: 'portmap',
 +			easytier: 'waypoints', zerotier: 'waypoints', tailscale: 'waypoints',
