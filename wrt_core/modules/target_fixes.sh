@@ -146,17 +146,6 @@ fix_default_set() {
 # velocloud_5x0: applied in stage_post_install_package_fixes (after feeds are
 # fully installed; running this earlier can silently miss the feed dir).
 apply_custom_feed_patches() {
-    # istore home-page CPU temperature fallback (coreboot has no
-    # thermal_zone0; C2558 coretemp exposes only temp2..temp5). A reject here
-    # means the feed file drifted - rebase the patch, don't shadow it.
-    local istore_lua="$BUILD_DIR/feeds/custom_feed/luci-app-quickstart/luasrc/controller/istore_backend.lua"
-    if [[ ${LUCI_STACK:-none} == istore ]] &&
-       [ -f "$istore_lua" ] && [ -f "$BASE_PATH/patches/istore_backend-lua.patch" ]; then
-        (cd "$BUILD_DIR/feeds/custom_feed/luci-app-quickstart" && patch -p1 -N -r - -s < "$BASE_PATH/patches/istore_backend-lua.patch") \
-            && echo "Applied istore_backend.lua velocloud_5x0 patch" \
-            || echo "WARNING: istore_backend-lua.patch failed to apply cleanly - rebase needed" >&2
-    fi
-
     # appfilter bundles the LuCI ACL json that luci-app-oaf also ships;
     # apk rejects the duplicate file. The LuCI app is the proper owner.
     local oaf_mk="$BUILD_DIR/feeds/custom_feed/open-app-filter/Makefile"
