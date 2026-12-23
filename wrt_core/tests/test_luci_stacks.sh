@@ -160,6 +160,7 @@ PKG_VERSION:=0.18.0
 PKG_RELEASE:=1
 PKG_SOURCE_URL:=https://github.com/istoreos/quickstart/releases/download/v$(PKG_VERSION)/
 PKG_HASH:=a5150f21a1aaff485122761e0504f10a7f6cb367be3bc5907d42606876dc7f76
+PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-binary-$(PKG_VERSION)
   DEPENDS:=+smartmontools +smartmontools-drivedb +mdadm +parted +e2fsprogs
 MAKE
 cat > "$quickstart_feed/luci-app-quickstart/Makefile" <<'MAKE'
@@ -172,6 +173,8 @@ grep -qx 'PKG_VERSION:=0.17.1-rc20261028' "$quickstart_feed/quickstart/Makefile"
 grep -qx 'PKG_HASH:=c2fa6bfe8bc9f7a17f989f43f3103a2cd02314800dcf155989e2ff8f944c8469' "$quickstart_feed/quickstart/Makefile"
 grep -qx 'PKG_VERSION:=0.17.1-rc20261028-r1' "$quickstart_feed/luci-app-quickstart/Makefile"
 grep -qx 'PKG_RELEASE:=$' "$quickstart_feed/luci-app-quickstart/Makefile"
+grep -Fq 'PKG_VERSION:=$(subst -rc,_rc,$(PKG_VERSION))' "$quickstart_feed/quickstart/Makefile"
+grep -Fq 'PKG_VERSION:=$(subst -rc,_rc,$(PKG_VERSION))' "$quickstart_feed/luci-app-quickstart/Makefile"
 if grep -Eq '\+(smartmontools|smartmontools-drivedb|mdadm|parted|e2fsprogs)' "$quickstart_feed/quickstart/Makefile"; then
     echo 'FAIL: QuickStart storage dependencies were not removed' >&2
     exit 1

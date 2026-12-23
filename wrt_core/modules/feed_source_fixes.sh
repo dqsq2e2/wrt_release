@@ -476,6 +476,13 @@ fix_quickstart() {
             -e 's/^PKG_VERSION:=.*/PKG_VERSION:=0.17.1-rc20261028/' \
             -e 's/^PKG_HASH:=.*/PKG_HASH:=c2fa6bfe8bc9f7a17f989f43f3103a2cd02314800dcf155989e2ff8f944c8469/' \
             "$makefile_path"
+        if ! grep -qF 'ifeq ($(CONFIG_USE_APK),y)' "$makefile_path"; then
+            sed -i '/^PKG_BUILD_DIR:=/a\
+\
+ifeq ($(CONFIG_USE_APK),y)\
+PKG_VERSION:=$(subst -rc,_rc,$(PKG_VERSION))\
+endif' "$makefile_path"
+        fi
         sed -i \
             -e '/^[[:space:]]*DEPENDS:=/,/^[[:space:]]*URL:=/ s/[[:space:]]*+smartmontools-drivedb//g' \
             -e '/^[[:space:]]*DEPENDS:=/,/^[[:space:]]*URL:=/ s/[[:space:]]*+smartmontools//g' \
@@ -490,6 +497,13 @@ fix_quickstart() {
             -e 's/^PKG_VERSION:=.*/PKG_VERSION:=0.17.1-rc20261028-r1/' \
             -e 's/^PKG_RELEASE:=.*/PKG_RELEASE:=/' \
             "$luci_makefile_path"
+        if ! grep -qF 'ifeq ($(CONFIG_USE_APK),y)' "$luci_makefile_path"; then
+            sed -i '/^PKG_RELEASE:=/a\
+\
+ifeq ($(CONFIG_USE_APK),y)\
+PKG_VERSION:=$(subst -rc,_rc,$(PKG_VERSION))\
+endif' "$luci_makefile_path"
+        fi
     fi
 }
 
