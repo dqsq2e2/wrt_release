@@ -473,7 +473,7 @@ fix_quickstart() {
     if [ -f "$makefile_path" ]; then
         echo "正在固定 quickstart 版本并移除非必要存储依赖..."
         sed -i \
-            -e 's/^PKG_VERSION:=.*/PKG_VERSION:=0.17.1-rc20261028/' \
+            -e 's/^PKG_VERSION:=.*/PKG_VERSION:=0.17.1/' \
             -e 's/^PKG_HASH:=.*/PKG_HASH:=c2fa6bfe8bc9f7a17f989f43f3103a2cd02314800dcf155989e2ff8f944c8469/' \
             "$makefile_path"
         sed -i \
@@ -487,7 +487,7 @@ fix_quickstart() {
 
     if [ -f "$luci_makefile_path" ]; then
         sed -i \
-            -e 's/^PKG_VERSION:=.*/PKG_VERSION:=0.17.1-rc20261028-r1/' \
+            -e 's/^PKG_VERSION:=.*/PKG_VERSION:=0.17.1/' \
             -e 's/^PKG_RELEASE:=.*/PKG_RELEASE:=/' \
             "$luci_makefile_path"
     fi
