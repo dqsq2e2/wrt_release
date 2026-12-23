@@ -168,15 +168,15 @@ PKG_RELEASE:=
 MAKE
 get_custom_feed_worktree_dir() { printf '%s\n' "$quickstart_feed"; }
 fix_quickstart
-grep -qx 'PKG_VERSION:=0.17.1_rc20261028' "$quickstart_feed/quickstart/Makefile"
+grep -qx 'PKG_VERSION:=0.17.1-rc20261028' "$quickstart_feed/quickstart/Makefile"
 grep -qx 'PKG_HASH:=c2fa6bfe8bc9f7a17f989f43f3103a2cd02314800dcf155989e2ff8f944c8469' "$quickstart_feed/quickstart/Makefile"
-grep -qx 'PKG_VERSION:=0.17.1_rc20261028' "$quickstart_feed/luci-app-quickstart/Makefile"
+grep -qx 'PKG_VERSION:=0.17.1-rc20261028' "$quickstart_feed/luci-app-quickstart/Makefile"
 grep -qx 'PKG_RELEASE:=1$' "$quickstart_feed/luci-app-quickstart/Makefile"
 if grep -Eq '\+(smartmontools|smartmontools-drivedb|mdadm|parted|e2fsprogs)' "$quickstart_feed/quickstart/Makefile"; then
     echo 'FAIL: QuickStart storage dependencies were not removed' >&2
     exit 1
 fi
-echo 'PASS: full QuickStart package is pinned to APK-compatible 0.17.1_rc20261028'
+echo 'PASS: full QuickStart package is pinned to APK-compatible 0.17.1-rc20261028'
 
 defaults="$tmp/aurora/root/etc/uci-defaults"
 mkdir -p "$defaults"
