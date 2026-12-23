@@ -460,6 +460,7 @@ update_mosdns_deconfig() {
 fix_quickstart() {
     local file_path="$(get_custom_feed_worktree_dir)/luci-app-quickstart/luasrc/controller/istore_backend.lua"
     local makefile_path="$(get_custom_feed_worktree_dir)/quickstart/Makefile"
+    local luci_makefile_path="$(get_custom_feed_worktree_dir)/luci-app-quickstart/Makefile"
     local url="https://gist.githubusercontent.com/puteulanus/1c180fae6bccd25e57eb6d30b7aa28aa/raw/istore_backend.lua"
     if [ -f "$file_path" ]; then
         echo "正在修复 quickstart..."
@@ -470,7 +471,11 @@ fix_quickstart() {
     fi
 
     if [ -f "$makefile_path" ]; then
-        echo "正在移除 quickstart 非必要存储依赖..."
+        echo "正在固定 quickstart 版本并移除非必要存储依赖..."
+        sed -i \
+            -e 's/^PKG_VERSION:=.*/PKG_VERSION:=0.17.1-rc20261028/' \
+            -e 's/^PKG_HASH:=.*/PKG_HASH:=c2fa6bfe8bc9f7a17f989f43f3103a2cd02314800dcf155989e2ff8f944c8469/' \
+            "$makefile_path"
         sed -i \
             -e '/^[[:space:]]*DEPENDS:=/,/^[[:space:]]*URL:=/ s/[[:space:]]*+smartmontools-drivedb//g' \
             -e '/^[[:space:]]*DEPENDS:=/,/^[[:space:]]*URL:=/ s/[[:space:]]*+smartmontools//g' \
@@ -478,6 +483,13 @@ fix_quickstart() {
             -e '/^[[:space:]]*DEPENDS:=/,/^[[:space:]]*URL:=/ s/[[:space:]]*+parted//g' \
             -e '/^[[:space:]]*DEPENDS:=/,/^[[:space:]]*URL:=/ s/[[:space:]]*+e2fsprogs//g' \
             "$makefile_path"
+    fi
+
+    if [ -f "$luci_makefile_path" ]; then
+        sed -i \
+            -e 's/^PKG_VERSION:=.*/PKG_VERSION:=0.17.1-rc20261028-r1/' \
+            -e 's/^PKG_RELEASE:=.*/PKG_RELEASE:=/' \
+            "$luci_makefile_path"
     fi
 }
 

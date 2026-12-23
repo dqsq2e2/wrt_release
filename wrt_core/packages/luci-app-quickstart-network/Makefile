@@ -1,7 +1,7 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-app-quickstart-network
-PKG_VERSION:=0.17.1-rc20261028
+PKG_VERSION:=0.17.1
 PKG_RELEASE:=1
 
 PKG_SOURCE_VERSION:=0183b16726020b4196df064b3cc6173a581c2f9b
