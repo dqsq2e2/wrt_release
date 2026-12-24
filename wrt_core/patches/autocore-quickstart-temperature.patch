@@ -1,0 +1,11 @@
+--- a/package/emortal/autocore/files/cpuinfo
++++ b/package/emortal/autocore/files/cpuinfo
+@@ -39,3 +39,7 @@
+ case "$DISTRIB_TARGET" in
+-x86/*) exit 0 ;;
++x86/*)
++	/sbin/tempinfo 2>/dev/null |
++		awk '$1 == "CPU:" && $2 ~ /^-?[0-9]+([.][0-9]+)?°C$/ { printf " (%s)", $2 }'
++	exit 0
++	;;
+ bcm27xx/*)

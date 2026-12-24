@@ -103,6 +103,16 @@ fix_autocore_mtwifi_temperature() {
     fi
 }
 
+fix_autocore_quickstart_temperature() {
+    local cpuinfo="$BUILD_DIR/package/emortal/autocore/files/cpuinfo"
+
+    # QuickStart prefers cpuinfo over hwmon when autocore is installed.
+    # Expose tempinfo's coretemp reading on x86 builds that omit it from cpuinfo.
+    grep -qsFx 'x86/*) exit 0 ;;' "$cpuinfo" || return 0
+    patch -d "$BUILD_DIR" -p1 --batch --forward --fuzz=0 --no-backup-if-mismatch -r - \
+        < "$BASE_PATH/patches/autocore-quickstart-temperature.patch"
+}
+
 fix_default_set() {
     # 注入默认主题、系统设置和目标平台通用补丁。
     if [ -d "$BUILD_DIR/feeds/luci/collections/" ]; then
@@ -132,6 +142,10 @@ fix_default_set() {
 
     fix_autocore_mtwifi_temperature || return 1
 
+    if [[ ${LUCI_STACK:-none} == istore ]]; then
+        fix_autocore_quickstart_temperature || return 1
+    fi
+
     # rpcd: legacy iStoreOS backends (quickstartd) require values.token in
     # session data. Dropping the patch file into the package's patches/ dir
     # lets the package build apply it to the extracted source.
@@ -146,17 +160,6 @@ fix_default_set() {
 # velocloud_5x0: applied in stage_post_install_package_fixes (after feeds are
 # fully installed; running this earlier can silently miss the feed dir).
 apply_custom_feed_patches() {
-    # istore home-page CPU temperature fallback (coreboot has no
-    # thermal_zone0; C2558 coretemp exposes only temp2..temp5). A reject here
-    # means the feed file drifted - rebase the patch, don't shadow it.
-    local istore_lua="$BUILD_DIR/feeds/custom_feed/luci-app-quickstart/luasrc/controller/istore_backend.lua"
-    if [[ ${LUCI_STACK:-none} == istore ]] &&
-       [ -f "$istore_lua" ] && [ -f "$BASE_PATH/patches/istore_backend-lua.patch" ]; then
-        (cd "$BUILD_DIR/feeds/custom_feed/luci-app-quickstart" && patch -p1 -N -r - -s < "$BASE_PATH/patches/istore_backend-lua.patch") \
-            && echo "Applied istore_backend.lua velocloud_5x0 patch" \
-            || echo "WARNING: istore_backend-lua.patch failed to apply cleanly - rebase needed" >&2
-    fi
-
     # appfilter bundles the LuCI ACL json that luci-app-oaf also ships;
     # apk rejects the duplicate file. The LuCI app is the proper owner.
     local oaf_mk="$BUILD_DIR/feeds/custom_feed/open-app-filter/Makefile"

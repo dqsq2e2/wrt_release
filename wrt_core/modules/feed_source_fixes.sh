@@ -460,13 +460,12 @@ update_mosdns_deconfig() {
 fix_quickstart() {
     local file_path="$(get_custom_feed_worktree_dir)/luci-app-quickstart/luasrc/controller/istore_backend.lua"
     local makefile_path="$(get_custom_feed_worktree_dir)/quickstart/Makefile"
-    local url="https://gist.githubusercontent.com/puteulanus/1c180fae6bccd25e57eb6d30b7aa28aa/raw/istore_backend.lua"
-    if [ -f "$file_path" ]; then
-        echo "正在修复 quickstart..."
-        if ! curl_retry -fsSL -o "$file_path" "$url"; then
-            echo "错误：从 $url 下载 istore_backend.lua 失败" >&2
-            exit 1
-        fi
+    # quickstart 0.18+ 的 istore_backend.lua 通过 unix socket 转发到
+    # /var/run/quickstart/http.sock；不要再用旧版（TCP 3038）脚本覆盖它，
+    # 否则 quickstart 不监听 3038 时首页接口 500，前端回退内置首页。
+    if ! grep -Fsq 'ISTOREOS_SOCKET = "/var/run/quickstart/http.sock"' "$file_path"; then
+        echo "错误：$file_path 不是 unix socket 版本，请检查 small-package 上游的 istore_backend.lua" >&2
+        return 1
     fi
 
     if [ -f "$makefile_path" ]; then
