@@ -103,6 +103,16 @@ fix_autocore_mtwifi_temperature() {
     fi
 }
 
+fix_autocore_quickstart_temperature() {
+    local cpuinfo="$BUILD_DIR/package/emortal/autocore/files/cpuinfo"
+
+    # QuickStart prefers cpuinfo over hwmon when autocore is installed.
+    # Expose tempinfo's coretemp reading on x86 builds that omit it from cpuinfo.
+    grep -qsFx 'x86/*) exit 0 ;;' "$cpuinfo" || return 0
+    patch -d "$BUILD_DIR" -p1 --batch --forward --fuzz=0 --no-backup-if-mismatch -r - \
+        < "$BASE_PATH/patches/autocore-quickstart-temperature.patch"
+}
+
 fix_default_set() {
     # 注入默认主题、系统设置和目标平台通用补丁。
     if [ -d "$BUILD_DIR/feeds/luci/collections/" ]; then
@@ -131,6 +141,10 @@ fix_default_set() {
     fi
 
     fix_autocore_mtwifi_temperature || return 1
+
+    if [[ ${LUCI_STACK:-none} == istore ]]; then
+        fix_autocore_quickstart_temperature || return 1
+    fi
 
     # rpcd: legacy iStoreOS backends (quickstartd) require values.token in
     # session data. Dropping the patch file into the package's patches/ dir
