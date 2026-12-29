@@ -87,15 +87,26 @@ PY
     echo "已禁用 APK 国内镜像替换，保留 OpenWrt 官方软件源。"
 }
 
+find_autocore_dir() {
+    if [ -d "$BUILD_DIR/package/viking/autocore" ]; then
+        printf '%s\n' "$BUILD_DIR/package/viking/autocore"
+    elif [ -d "$BUILD_DIR/package/emortal/autocore" ]; then
+        printf '%s\n' "$BUILD_DIR/package/emortal/autocore"
+    fi
+}
+
 fix_autocore_mtwifi_temperature() {
-    local tempinfo="$BUILD_DIR/package/emortal/autocore/files/tempinfo"
+    local autocore_dir tempinfo
     local patch_file="$BASE_PATH/patches/autocore-tempinfo-mtwifi.patch"
 
-    [ -f "$tempinfo" ] && [ -f "$patch_file" ] || return 0
+    autocore_dir=$(find_autocore_dir)
+    tempinfo="${autocore_dir:+$autocore_dir/files/tempinfo}"
+
+    [ -n "$tempinfo" ] && [ -f "$tempinfo" ] && [ -f "$patch_file" ] || return 0
     grep -q 'get_mtwifi_temp()' "$tempinfo" || return 0
     grep -q 'local mtwifi_present=0' "$tempinfo" && return 0
 
-    if (cd "$BUILD_DIR" && patch -p1 -N -r - -s < "$patch_file"); then
+    if (cd "$autocore_dir/files" && patch -p5 -N -r - -s < "$patch_file"); then
         echo "Applied autocore-tempinfo-mtwifi patch"
     else
         echo "ERROR: autocore-tempinfo-mtwifi.patch failed to apply cleanly" >&2
@@ -104,16 +115,21 @@ fix_autocore_mtwifi_temperature() {
 }
 
 fix_autocore_quickstart_temperature() {
-    local cpuinfo="$BUILD_DIR/package/emortal/autocore/files/cpuinfo"
+    local autocore_dir cpuinfo
+
+    autocore_dir=$(find_autocore_dir)
+    cpuinfo="${autocore_dir:+$autocore_dir/files/cpuinfo}"
 
     # QuickStart prefers cpuinfo over hwmon when autocore is installed.
     # Expose tempinfo's coretemp reading on x86 builds that omit it from cpuinfo.
-    grep -qsFx 'x86/*) exit 0 ;;' "$cpuinfo" || return 0
-    patch -d "$BUILD_DIR" -p1 --batch --forward --fuzz=0 --no-backup-if-mismatch -r - \
+    [ -n "$cpuinfo" ] && grep -qsFx 'x86/*) exit 0 ;;' "$cpuinfo" || return 0
+    patch -d "$autocore_dir/files" -p5 --batch --forward --fuzz=0 --no-backup-if-mismatch -r - \
         < "$BASE_PATH/patches/autocore-quickstart-temperature.patch"
 }
 
 fix_default_set() {
+    local autocore_dir autocore_tempinfo
+
     # 注入默认主题、系统设置和目标平台通用补丁。
     if [ -d "$BUILD_DIR/feeds/luci/collections/" ]; then
         find "$BUILD_DIR/feeds/luci/collections/" -type f -name "Makefile" -exec sed -i "s/luci-theme-bootstrap/luci-theme-$THEME_SET/g" {} \;
@@ -130,10 +146,12 @@ fix_default_set() {
     install -Dm544 "$BASE_PATH/patches/991_custom_settings" "$BUILD_DIR/package/base-files/files/etc/uci-defaults/991_custom_settings"
     install -Dm544 "$BASE_PATH/patches/992_set-wifi-uci.sh" "$BUILD_DIR/package/base-files/files/etc/uci-defaults/992_set-wifi-uci.sh"
 
-    if [ -f "$BUILD_DIR/package/emortal/autocore/files/tempinfo" ] && [ -f "$BASE_PATH/patches/autocore-tempinfo-hwmon.patch" ]; then
-        if grep -q "hwmon driver name" "$BUILD_DIR/package/emortal/autocore/files/tempinfo"; then
-            : # already applied
-        elif (cd "$BUILD_DIR" && patch -p1 -N -r - -s < "$BASE_PATH/patches/autocore-tempinfo-hwmon.patch"); then
+    autocore_dir=$(find_autocore_dir)
+    autocore_tempinfo="${autocore_dir:+$autocore_dir/files/tempinfo}"
+    if [ -n "$autocore_tempinfo" ] && [ -f "$autocore_tempinfo" ] && [ -f "$BASE_PATH/patches/autocore-tempinfo-hwmon.patch" ]; then
+        if grep -q "hwmon driver name" "$autocore_tempinfo" || grep -q 'readings()' "$autocore_tempinfo"; then
+            : # already applied or upstream refactored tempinfo
+        elif (cd "$autocore_dir/files" && patch -p5 -N -r - -s < "$BASE_PATH/patches/autocore-tempinfo-hwmon.patch"); then
             echo "Applied autocore-tempinfo-hwmon patch"
         else
             echo "WARNING: autocore-tempinfo-hwmon.patch failed to apply cleanly - rebase needed" >&2
