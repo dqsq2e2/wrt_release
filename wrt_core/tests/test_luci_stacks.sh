@@ -145,11 +145,20 @@ grep -Fq '/admin/system/mini-diskmanager' "$assets/app.js"
 grep -Fq '/admin/services/oaf' "$assets/app.js"
 grep -Fq 'linkState!="UP"' "$assets/app.js"
 grep -Fq 'index.js?v=wrt-1-<%=asset_version%>' "$view/main.htm"
+
+printf '%s\n' 'import{}from"./app.js?v=newver";' > "$assets/index.js"
+printf '%s\n' 'const m=[{label:s("磁盘管理"),action:()=>n.push("/storage?tab=disks")},{label:s("挂载点"),href:"/cgi-bin/luci/admin/system/mounts"}];const b="/admin/services/appfilter";if(t.item.linkState=="DOWN"){}' > "$assets/app.js"
+fix_quickstart_assets "$tmp/quickstart"
+fix_quickstart_assets "$tmp/quickstart"
+grep -Fq './app.js?v=wrt-1-newver' "$assets/index.js"
+grep -Fq '{label:s("磁盘管理"),href:"/cgi-bin/luci/admin/system/mini-diskmanager"}' "$assets/app.js"
+grep -Fq '/admin/services/oaf' "$assets/app.js"
+grep -Fq 'linkState!="UP"' "$assets/app.js"
 if fix_quickstart_assets "$tmp/unknown-layout" > "$tmp/missing" 2>&1; then
     echo 'FAIL: missing QuickStart assets were accepted' >&2
     exit 1
 fi
-echo 'PASS: legacy and split QuickStart assets, cache busting and missing route detection'
+echo 'PASS: legacy, storage-router and split QuickStart assets, cache busting and missing route detection'
 
 defaults="$tmp/aurora/root/etc/uci-defaults"
 mkdir -p "$defaults"

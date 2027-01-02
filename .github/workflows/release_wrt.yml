@@ -362,7 +362,7 @@ jobs:
       - name: Cleanup Target Build
         if: ${{ always() }}
         run: |
-          if [ -f ./action_build/Makefile ]; then
+          if [ -f ./action_build/Makefile ] && [ -f ./action_build/.config ]; then
             make -C ./action_build clean || true
           fi
           rm -rf ./action_build/build_dir ./action_build/staging_dir/target-* ./action_build/bin ./firmware ./release_files ./kmods_*.tar.gz

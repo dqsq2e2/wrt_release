@@ -469,11 +469,17 @@ for line in stage.splitlines():
         raise SystemExit("Error: invalid Honk release stage manifest")
     assignments[match[1]] = match[2]
 
-for arch, suffix in (("X86_64", "x86_64"), ("AARCH64", "aarch64"), ("ARMV7", "armv7")):
+for arch, suffix in (("X86_64", "x86_64"), ("AARCH64", "aarch64")):
     if assignments.get(f"HONK_ASSET_{arch}") != f"honk-core-{release_revision}-{suffix}.tar.gz":
         raise SystemExit(f"Error: Honk {arch} release provenance does not match CORE_COMMIT")
     if not re.fullmatch(r"[0-9a-f]{64}", assignments.get(f"HONK_HASH_{arch}", "")):
         raise SystemExit(f"Error: Honk {arch} release has no valid SHA256")
+
+if "HONK_ASSET_ARMV7" in assignments or "HONK_HASH_ARMV7" in assignments:
+    if assignments.get("HONK_ASSET_ARMV7") != f"honk-core-{release_revision}-armv7.tar.gz":
+        raise SystemExit("Error: Honk ARMV7 release provenance does not match CORE_COMMIT")
+    if not re.fullmatch(r"[0-9a-f]{64}", assignments.get("HONK_HASH_ARMV7", "")):
+        raise SystemExit("Error: Honk ARMV7 release has no valid SHA256")
 
 (metadata_dir / "core-revision").write_text(release_revision, encoding="ascii")
 if release_revision != revision:
@@ -502,7 +508,7 @@ if re.search(
 ) is None:
     raise SystemExit(1)
 
-for arch, suffix in (("X86_64", "x86_64"), ("AARCH64", "aarch64"), ("ARMV7", "armv7")):
+for arch, suffix in (("X86_64", "x86_64"), ("AARCH64", "aarch64")):
     if re.search(
         rf"^HONK_ASSET_{arch}\?=honk-core-\$\(CORE_COMMIT\)-{suffix}\.tar\.gz$",
         makefile,
@@ -510,6 +516,19 @@ for arch, suffix in (("X86_64", "x86_64"), ("AARCH64", "aarch64"), ("ARMV7", "ar
     ) is None:
         raise SystemExit(1)
     if re.search(rf"^HONK_HASH_{arch}\?=[0-9a-f]{{64}}$", makefile, re.MULTILINE) is None:
+        raise SystemExit(1)
+
+# Upstream dropped 32-bit ARMv7 core archives; validate ARMV7 only when declared.
+has_armv7_asset = re.search(r"^HONK_ASSET_ARMV7\?=", makefile, re.MULTILINE) is not None
+has_armv7_hash = re.search(r"^HONK_HASH_ARMV7\?=", makefile, re.MULTILINE) is not None
+if has_armv7_asset or has_armv7_hash:
+    if re.search(
+        r"^HONK_ASSET_ARMV7\?=honk-core-\$\(CORE_COMMIT\)-armv7\.tar\.gz$",
+        makefile,
+        re.MULTILINE,
+    ) is None:
+        raise SystemExit(1)
+    if re.search(r"^HONK_HASH_ARMV7\?=[0-9a-f]{64}$", makefile, re.MULTILINE) is None:
         raise SystemExit(1)
 PY
 }

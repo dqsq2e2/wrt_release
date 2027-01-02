@@ -4,26 +4,30 @@ fix_quickstart_assets() {
     local package_dir="$1"
     local assets="$package_dir/htdocs/luci-static/quickstart"
     local route='admin/system/diskman([^[:alnum:]_-]|$)'
+    local storage_action='action:\(\)=>[[:alnum:]_$]+\.push\("/storage\?tab=disks"\)'
     local fixed_route='admin/system/mini-diskmanager([^[:alnum:]_-]|$)'
     local asset
     local found=0
     local view="$package_dir/luasrc/view/quickstart/main.htm"
 
-    # index.js is the entry point; newer builds split the home cards into app.js.
+    # index.js is the entry point; newer builds split the home cards into app.js
+    # and switched the Disk Management menu item from admin/system/diskman to an
+    # in-app router push ("/storage?tab=disks"). Redirect both to mini-diskmanager.
     for asset in "$assets"/*.js; do
         [[ -f $asset ]] || continue
-        if grep -qE "$route|$fixed_route" "$asset"; then
+        if grep -qE "$route|$storage_action|$fixed_route" "$asset"; then
             found=1
         fi
-        if grep -qE "$route|admin/services/appfilter|linkState==\"DOWN\"" "$asset"; then
+        if grep -qE "$route|$storage_action|admin/services/appfilter|linkState==\"DOWN\"" "$asset"; then
             sed -Ei \
                 -e "s#$route#admin/system/mini-diskmanager\1#g" \
+                -e "s#$storage_action#href:\"/cgi-bin/luci/admin/system/mini-diskmanager\"#g" \
                 -e 's|admin/services/appfilter|admin/services/oaf|g' \
                 -e 's/linkState=="DOWN"/linkState!="UP"/g' \
                 "$asset" || return 1
         fi
     done
-    if [[ $found != 1 ]] || grep -qE "$route" "$assets"/*.js; then
+    if [[ $found != 1 ]] || grep -qE "$route|$storage_action" "$assets"/*.js; then
         echo "Error: cannot verify the QuickStart disk manager route in $assets." >&2
         return 1
     fi
