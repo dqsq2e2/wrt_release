@@ -1,0 +1,10 @@
+{
+	"vantage-tile-mesh": {
+		"description": "Allow Vantage dashboard to read ZMesh tile status",
+		"read": {
+			"ubus": {
+				"vantage.tile.mesh": [ "status" ]
+			}
+		}
+	}
+}

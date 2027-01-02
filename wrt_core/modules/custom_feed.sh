@@ -261,6 +261,46 @@ fix_mini_diskmanager_menu() {
 }
 
 
+fix_zwrt_prism_depends() {
+    local package_dir="$1"
+    local makefile_path="$package_dir/Makefile"
+
+    if [ ! -f "$makefile_path" ]; then
+        echo "错误：luci-app-prism Makefile 不存在：$makefile_path" >&2
+        return 1
+    fi
+
+    # ImmortalWrt ZTE target builds the ZX279133 NPU driver in-tree (kmod-zte-npu)
+    # rather than ZWRT's out-of-tree kmod-nnp package.
+    if [ ! -d "$BUILD_DIR/package/kernel/nnp" ] && grep -q '+TARGET_zte:kmod-nnp' "$makefile_path"; then
+        sed -i 's/[[:space:]]*+TARGET_zte:kmod-nnp//g' "$makefile_path"
+        echo "已适配上游 luci-app-prism 依赖（使用内核内置 kmod-zte-npu 替代 kmod-nnp）。"
+    fi
+}
+
+
+fix_zwrt_zmesh_defaults() {
+    local zmesh_dir="$1"
+    local luci_zmesh_dir="$2"
+    local zmesh_cfg="$zmesh_dir/files/zmesh.config"
+
+    if [ -f "$zmesh_cfg" ]; then
+        sed -i \
+            -e "s/option ssid 'ZMesh'/option ssid 'OWRT'/g" \
+            -e "s/option guest_ssid 'ZMesh-Guest'/option guest_ssid 'OWRT-Guest'/g" \
+            -e "s/option iot_ssid 'ZMesh-IoT'/option iot_ssid 'OWRT-IoT'/g" \
+            "$zmesh_cfg"
+    fi
+
+    if [[ ${LUCI_STACK:-none} == vantage ]] && [ -d "$luci_zmesh_dir" ]; then
+        install -Dm644 "$BASE_PATH/patches/vantage-tile-mesh" \
+            "$luci_zmesh_dir/root/usr/share/rpcd/ucode/vantage.tile.mesh" || return 1
+        install -Dm644 "$BASE_PATH/patches/vantage-tile-mesh.json" \
+            "$luci_zmesh_dir/root/usr/share/rpcd/acl.d/vantage-tile-mesh.json" || return 1
+    fi
+}
+
+
 fix_daede_luci_host_depends() {
     local makefile_path="$1/Makefile"
 
@@ -578,6 +618,8 @@ install_custom_feed() {
         luci-app-tingreader luci-app-velo5x0-fan luci-app-ztc1control
         luci-app-device-gateway
         luci-app-store taskd luci-lib-taskd luci-lib-xterm
+        zmesh luci-app-zmesh luci-app-prism luci-app-zte-oc luci-app-zte-sqm sqm-npu-policy
+        luci-app-lumen easytier-zte easytier-npu luci-app-zte-npu
     )
     local custom_feed_sources=()
     local missing_feed_dirs=()
@@ -616,6 +658,8 @@ install_custom_feed() {
         "Openwrt-Passwall/openwrt-passwall|https://github.com/Openwrt-Passwall/openwrt-passwall.git|main|luci-app-passwall"
         "nikkinikki-org/OpenWrt-nikki|https://github.com/nikkinikki-org/OpenWrt-nikki.git|main|nikki luci-app-nikki mihomo-meta"
         "dqsq2e2/luci-app-zTC1Control|https://github.com/dqsq2e2/luci-app-zTC1Control.git|main|luci-app-ztc1control"
+        "fxfall/ZWRT|https://github.com/fxfall/ZWRT.git|master|package/fxfall/zmesh/zmesh package/fxfall/zmesh/luci-app-zmesh package/fxfall/luci-app-prism package/zte/luci-app-zte-oc package/zte/luci-app-zte-sqm package/zte/sqm-npu-policy"
+        "dqsq2e2/openwrt-easytier-zte|https://github.com/dqsq2e2/openwrt-easytier-zte.git|main|easytier-zte easytier-npu"
     )
 
     case "${LUCI_STACK:-none}" in
@@ -750,6 +794,12 @@ install_custom_feed() {
         return 1
     fi
 
+    if ! fix_zwrt_prism_depends "$custom_feed_dir/luci-app-prism" || \
+       ! fix_zwrt_zmesh_defaults "$custom_feed_dir/zmesh" "$custom_feed_dir/luci-app-zmesh"; then
+        rm -rf "$custom_feed_dir"
+        return 1
+    fi
+
     if ! sync_repo_root_package_to_feed_dir "https://github.com/adminchenyu/eMMC-Health.git" "main" "$custom_feed_dir" "adminchenyu/eMMC-Health" "luci-app-emmc-health"; then
         rm -rf "$custom_feed_dir"
         return 1
@@ -790,6 +840,20 @@ install_custom_feed() {
     if ! sync_repo_root_package_to_feed_dir \
         "https://github.com/huladabang/luci-app-device-gateway.git" "main" \
         "$custom_feed_dir" "huladabang/luci-app-device-gateway" "luci-app-device-gateway"; then
+        rm -rf "$custom_feed_dir"
+        return 1
+    fi
+
+    if ! sync_repo_root_package_to_feed_dir \
+        "https://github.com/dqsq2e2/luci-app-lumen.git" "main" \
+        "$custom_feed_dir" "dqsq2e2/luci-app-lumen" "luci-app-lumen"; then
+        rm -rf "$custom_feed_dir"
+        return 1
+    fi
+
+    if ! sync_repo_root_package_to_feed_dir \
+        "https://github.com/dqsq2e2/luci-app-zte-npu.git" "main" \
+        "$custom_feed_dir" "dqsq2e2/luci-app-zte-npu" "luci-app-zte-npu"; then
         rm -rf "$custom_feed_dir"
         return 1
     fi

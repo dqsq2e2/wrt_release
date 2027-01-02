@@ -67,6 +67,8 @@ verify_custom_feed_installed_paths() {
         luci-app-tingreader luci-app-upnp miniupnpd
         luci-app-device-gateway
         luci-app-store taskd luci-lib-taskd luci-lib-xterm
+        zmesh luci-app-zmesh luci-app-prism luci-app-zte-oc luci-app-zte-sqm sqm-npu-policy
+        luci-app-lumen easytier-zte easytier-npu luci-app-zte-npu
     )
     local missing_package_dirs=()
 

@@ -1,0 +1,132 @@
+// SPDX-License-Identifier: GPL-2.0-only
+// Provider tile for the Vantage dashboard: ZMesh AC Controller status
+// Contract: docs/TILES.md (zero subprocesses, sub-ms ubus read)
+'use strict';
+
+import { cursor } from 'uci';
+import { connect } from 'ubus';
+
+const EVERY = 5;
+
+function is_zh_lang(uci) {
+	uci.load('luci');
+	let lang = lc(trim('' + (uci.get('luci', 'main', 'lang') || 'auto')));
+	if (index(lang, 'zh') == 0)
+		return true;
+	if (lang == 'auto' || lang == '') {
+		let langs = uci.get_all('luci', 'languages') || {};
+		return !!(langs.zh_cn || langs.zh_tw);
+	}
+	return false;
+}
+
+function role_text(r, zh) {
+	if (r == 'master' || r == 'controller' || r == 'main')
+		return zh ? '有线主控 AC' : 'Wired AC';
+	if (r == 'agent' || r == 'slave')
+		return zh ? '子节点' : 'Agent';
+	return zh ? '自动' : 'Auto';
+}
+
+function status() {
+	let uci = cursor();
+	let zh = is_zh_lang(uci);
+	uci.load('zmesh');
+	let g = uci.get_all('zmesh', 'global') || {};
+	let enabled = (g.enabled != '0');
+
+	if (!enabled) {
+		return {
+			v: 1,
+			title: zh ? 'Mesh 组网' : 'ZMesh',
+			icon: 'wifi',
+			state: 'off',
+			every: 15,
+			note: zh ? 'Mesh 服务已关闭' : 'Mesh service disabled',
+			page: 'admin/network/zmesh/quick',
+			items: []
+		};
+	}
+
+	let bus = connect(null, 2);
+	let live = bus ? bus.call('luci.zmesh', 'get_dashboard') : null;
+	if (type(live) != 'object') {
+		return {
+			v: 1,
+			title: zh ? 'Mesh 组网' : 'ZMesh',
+			icon: 'wifi',
+			state: 'warn',
+			every: 10,
+			note: zh ? '等待 zmeshd 控制器就绪' : 'Waiting for zmeshd controller',
+			page: 'admin/network/zmesh/overview',
+			items: [
+				{ label: zh ? '角色' : 'Role', text: role_text(g.role || 'controller', zh) },
+				{ label: zh ? '主 Wi-Fi' : 'SSID', text: g.ssid || 'OWRT' },
+				{ label: zh ? '在线节点' : 'Online Nodes', value: 0, level: 'warn' }
+			]
+		};
+	}
+
+	let nodes = (type(live.nodes) == 'array') ? live.nodes : [];
+	let online_nodes = 0;
+	let child_online = 0;
+	let total_clients = 0;
+	let child_rows = [];
+
+	for (let n in nodes) {
+		let is_root = (n.role == 'controller' || n.role == 'master');
+		let is_up = is_root || (n.online !== false);
+		if (is_up) {
+			online_nodes++;
+			if (!is_root)
+				child_online++;
+		}
+		let c_cnt = (type(n.clients) == 'array') ? length(n.clients) : 0;
+		if (is_up)
+			total_clients += c_cnt;
+
+		if (!is_root && length(child_rows) < 8) {
+			let name = n.alias || n.hostname || n.model || n.node_id || 'AP';
+			let bh = (n.backhaul_type == 'wired') ? (zh ? '有线' : 'Wired') :
+				 (n.backhaul_type == 'fttr' ? 'FTTR' : (zh ? '无线' : 'Wireless'));
+			let spd = +(n.link_rx_mbps || n.link_tx_mbps || n.host_port_mbps || 0);
+			let link_txt = is_up
+				? (spd >= 2300 ? `${bh} 2.5G` : (spd >= 950 ? `${bh} 1G` : bh))
+				: (zh ? '离线' : 'Offline');
+			push(child_rows, [ '' + name, link_txt, sprintf(zh ? '%d 终端' : '%d STA', c_cnt) ]);
+		}
+	}
+
+	let items = [
+		{ label: zh ? '角色' : 'Role', text: role_text(live.role || g.role || 'controller', zh), level: 'ok' },
+		{ label: zh ? '在线节点' : 'Online Nodes', value: online_nodes, level: 'ok' },
+		{ label: zh ? '在线终端' : 'Clients', value: total_clients, trend: true },
+		{ label: zh ? '主 Wi-Fi' : 'SSID', text: live.ssid || g.ssid || 'OWRT' }
+	];
+
+	let pair_rem = +(live.pair_remaining || 0);
+	if (pair_rem > 0) {
+		push(items, { label: zh ? '配对倒计时' : 'Pairing', value: pair_rem, unit: 's', level: 'warn' });
+	}
+	if (length(child_rows) > 0) {
+		let row_total = (child_online > length(child_rows)) ? child_online : length(child_rows);
+		push(items, { label: zh ? '子节点' : 'Mesh Nodes', rows: child_rows, total: row_total });
+	}
+
+	return {
+		v: 1,
+		title: zh ? 'Mesh 组网' : 'ZMesh',
+		icon: 'wifi',
+		state: pair_rem > 0 ? 'warn' : 'ok',
+		every: EVERY,
+		note: zh ? 'ZMesh 跨品牌多协议 AC 控制器' : 'ZMesh Multi-AP controller',
+		page: 'admin/network/zmesh/overview',
+		items: items
+	};
+}
+
+return {
+	'vantage.tile.mesh': {
+		status: { call: status }
+	}
+};
