@@ -735,16 +735,10 @@ install_custom_feed() {
     fi
 
     if supports_ucode_luci_themes && [[ ${LUCI_STACK:-none} != none ]]; then
-        if ! sync_repo_root_package_to_feed_dir \
-            "https://github.com/eamonxg/luci-theme-aurora.git" "master" \
-            "$custom_feed_dir" "eamonxg/luci-theme-aurora" "luci-theme-aurora"; then
-            rm -rf "$custom_feed_dir"
-            return 1
-        fi
-
-        if ! sync_repo_root_package_to_feed_dir \
-            "https://github.com/eamonxg/luci-app-aurora-config.git" "master" \
-            "$custom_feed_dir" "eamonxg/luci-app-aurora-config" "luci-app-aurora-config"; then
+        if ! sync_sparse_packages_to_feed_dir \
+            "https://github.com/eamonxg/openwrt-aurora.git" "main" \
+            "$custom_feed_dir" "eamonxg/openwrt-aurora" \
+            themes/luci-theme-aurora applications/luci-app-aurora-config; then
             rm -rf "$custom_feed_dir"
             return 1
         fi
