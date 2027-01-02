@@ -618,7 +618,8 @@ install_custom_feed() {
         luci-app-tingreader luci-app-velo5x0-fan luci-app-ztc1control
         luci-app-device-gateway
         luci-app-store taskd luci-lib-taskd luci-lib-xterm
-        zmesh luci-app-zmesh luci-app-prism luci-app-zte-oc luci-app-zte-sqm sqm-npu-policy
+        zmesh luci-app-zmesh zmesh-agent luci-app-prism luci-app-zte-oc luci-app-zte-sqm sqm-npu-policy
+        luci-app-zte-iptv zte-iptv-msd zte-iptv-omcproxy
         luci-app-lumen luci-app-aether
     )
     local custom_feed_sources=()
@@ -658,7 +659,7 @@ install_custom_feed() {
         "Openwrt-Passwall/openwrt-passwall|https://github.com/Openwrt-Passwall/openwrt-passwall.git|main|luci-app-passwall"
         "nikkinikki-org/OpenWrt-nikki|https://github.com/nikkinikki-org/OpenWrt-nikki.git|main|nikki luci-app-nikki mihomo-meta"
         "dqsq2e2/luci-app-zTC1Control|https://github.com/dqsq2e2/luci-app-zTC1Control.git|main|luci-app-ztc1control"
-        "fxfall/ZWRT|https://github.com/fxfall/ZWRT.git|master|package/fxfall/zmesh/zmesh package/fxfall/zmesh/luci-app-zmesh package/fxfall/luci-app-prism package/zte/luci-app-zte-oc package/zte/luci-app-zte-sqm package/zte/sqm-npu-policy"
+        "fxfall/ZWRT|https://github.com/fxfall/ZWRT.git|master|package/fxfall/zmesh/zmesh package/fxfall/zmesh/luci-app-zmesh package/fxfall/zmesh-agent/zmesh-agent package/fxfall/luci-app-prism package/zte/luci-app-zte-oc package/zte/luci-app-zte-sqm package/zte/sqm-npu-policy package/zte/luci-app-zte-iptv package/zte/zte-iptv-msd package/zte/zte-iptv-omcproxy"
     )
 
     case "${LUCI_STACK:-none}" in
