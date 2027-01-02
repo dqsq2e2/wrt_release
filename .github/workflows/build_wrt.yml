@@ -93,6 +93,40 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Setup Rust & Protoc for ZTE EasyTier BTTL SEC Build
+        if: ${{ inputs.model == 'zte_sr1010_immwrt' }}
+        uses: arduino/setup-protoc@v3
+        with:
+          version: '35.1'
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install Rust 1.95 (aarch64-musl) & libclang for ZTE EasyTier
+        if: ${{ inputs.model == 'zte_sr1010_immwrt' }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libclang-dev
+          if ! command -v rustup >/dev/null 2>&1; then
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain 1.95
+            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          fi
+          export PATH="$HOME/.cargo/bin:$PATH"
+          rustup toolchain install 1.95 --profile minimal --target aarch64-unknown-linux-musl
+          rustup target add --toolchain 1.95 aarch64-unknown-linux-musl
+          protoc --version
+          rustc +1.95 --version
+
+      - name: Cache Cargo Registry for ZTE EasyTier
+        if: ${{ inputs.model == 'zte_sr1010_immwrt' }}
+        uses: actions/cache@v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+          key: ${{ matrix.os }}-cargo-easytier-v2.7.2
+          restore-keys: |
+            ${{ matrix.os }}-cargo-easytier-
+
       - name: Set Build Date and Timezone
         env:
           RAW_ADD_CONFIG_FRAGMENTS: ${{ inputs.add_fragments }}

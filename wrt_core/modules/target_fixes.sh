@@ -434,6 +434,8 @@ add_backup_info_to_sysupgrade() {
 /etc/AdGuardHome.yaml
 /etc/easytier
 /etc/lucky/
+/etc/lumen/
+/etc/prism/
 /etc/sqm-npu/
 EOF
     fi

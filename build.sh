@@ -615,7 +615,6 @@ remove_uhttpd_dependency
 
 cd "$BASE_PATH/../$BUILD_DIR"
 if grep -qxF 'CONFIG_TARGET_zte_zx279133_DEVICE_zte_zxslc-sr1010=y' .config; then
-    git apply "$BASE_PATH/patches/zte-sqm-policy-name-text.patch"
     install -m644 "$BASE_PATH/patches/207-shared-overlay-preserve-state.patch" package/system/fstools/patches/
     install -m644 "$BASE_PATH/patches/745-net-phy-zx279051-gigabit-autoneg.patch" target/linux/zte/patches-7.3/
 fi
