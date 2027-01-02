@@ -619,7 +619,7 @@ install_custom_feed() {
         luci-app-device-gateway
         luci-app-store taskd luci-lib-taskd luci-lib-xterm
         zmesh luci-app-zmesh luci-app-prism luci-app-zte-oc luci-app-zte-sqm sqm-npu-policy
-        luci-app-lumen easytier-zte easytier-npu luci-app-zte-npu
+        luci-app-lumen luci-app-aether
     )
     local custom_feed_sources=()
     local missing_feed_dirs=()
@@ -659,7 +659,6 @@ install_custom_feed() {
         "nikkinikki-org/OpenWrt-nikki|https://github.com/nikkinikki-org/OpenWrt-nikki.git|main|nikki luci-app-nikki mihomo-meta"
         "dqsq2e2/luci-app-zTC1Control|https://github.com/dqsq2e2/luci-app-zTC1Control.git|main|luci-app-ztc1control"
         "fxfall/ZWRT|https://github.com/fxfall/ZWRT.git|master|package/fxfall/zmesh/zmesh package/fxfall/zmesh/luci-app-zmesh package/fxfall/luci-app-prism package/zte/luci-app-zte-oc package/zte/luci-app-zte-sqm package/zte/sqm-npu-policy"
-        "dqsq2e2/openwrt-easytier-zte|https://github.com/dqsq2e2/openwrt-easytier-zte.git|main|easytier-zte easytier-npu"
     )
 
     case "${LUCI_STACK:-none}" in
@@ -852,8 +851,8 @@ install_custom_feed() {
     fi
 
     if ! sync_repo_root_package_to_feed_dir \
-        "https://github.com/dqsq2e2/luci-app-zte-npu.git" "main" \
-        "$custom_feed_dir" "dqsq2e2/luci-app-zte-npu" "luci-app-zte-npu"; then
+        "https://github.com/dqsq2e2/luci-app-aether.git" "main" \
+        "$custom_feed_dir" "dqsq2e2/luci-app-aether" "luci-app-aether"; then
         rm -rf "$custom_feed_dir"
         return 1
     fi
