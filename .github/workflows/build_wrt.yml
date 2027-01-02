@@ -126,6 +126,7 @@ jobs:
           key: ${{ matrix.os }}-cargo-easytier-v2.7.2
           restore-keys: |
             ${{ matrix.os }}-cargo-easytier-
+          save-always: true
 
       - name: Set Build Date and Timezone
         env:
@@ -153,6 +154,7 @@ jobs:
           restore-keys: |
             ${{ matrix.os }}-${{ inputs.model }}-${{ hashFiles('**/repo_flag') }}-${{ env.ADD_CONFIG_FRAGMENTS_KEY }}-${{ env.REMOVE_CONFIG_FRAGMENTS_KEY }}-
             ${{ matrix.os }}-${{ inputs.model }}-${{ hashFiles('**/repo_flag') }}-
+          save-always: true
 
       - name: Refresh the cache
         run: |
