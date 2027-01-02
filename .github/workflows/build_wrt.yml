@@ -115,9 +115,10 @@ jobs:
           protoc --version
           rustc +1.95 --version
 
-      - name: Cache Cargo Registry for ZTE EasyTier
+      - name: Restore Cargo Registry Cache for ZTE EasyTier
+        id: cache-cargo
         if: ${{ inputs.model == 'zte_sr1010_immwrt' }}
-        uses: actions/cache@v6.1.0
+        uses: actions/cache/restore@v6.1.0
         with:
           path: |
             ~/.cargo/registry/index
@@ -126,7 +127,6 @@ jobs:
           key: ${{ matrix.os }}-cargo-easytier-v2.7.2
           restore-keys: |
             ${{ matrix.os }}-cargo-easytier-
-          save-always: true
 
       - name: Set Build Date and Timezone
         env:
@@ -143,8 +143,9 @@ jobs:
       - name: Pre Clone
         run: ./wrt_core/pre_clone_action.sh ${{ inputs.model }}
 
-      - name: Cache Dependencies
-        uses: actions/cache@v6.1.0
+      - name: Restore Dependencies Cache
+        id: cache-deps
+        uses: actions/cache/restore@v6.1.0
         with:
           path: |
             ./action_build/.ccache
@@ -154,7 +155,6 @@ jobs:
           restore-keys: |
             ${{ matrix.os }}-${{ inputs.model }}-${{ hashFiles('**/repo_flag') }}-${{ env.ADD_CONFIG_FRAGMENTS_KEY }}-${{ env.REMOVE_CONFIG_FRAGMENTS_KEY }}-
             ${{ matrix.os }}-${{ inputs.model }}-${{ hashFiles('**/repo_flag') }}-
-          save-always: true
 
       - name: Refresh the cache
         run: |
@@ -255,8 +255,30 @@ jobs:
       - name: Cleanup Target Build
         if: ${{ always() }}
         run: |
-          if [ -f ./action_build/Makefile ]; then
+          if [ -f ./action_build/Makefile ] && [ -f ./action_build/.config ]; then
             make -C ./action_build clean || true
           fi
           rm -rf ./action_build/build_dir ./action_build/staging_dir/target-* ./action_build/bin ./firmware
           df -hT
+
+      - name: Save Dependencies Cache
+        if: ${{ always() && steps.cache-deps.outputs.cache-hit != 'true' && steps.cache-deps.outputs.cache-primary-key != '' }}
+        continue-on-error: true
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: |
+            ./action_build/.ccache
+            ./action_build/staging_dir/host*
+            ./action_build/staging_dir/tool*
+          key: ${{ steps.cache-deps.outputs.cache-primary-key }}
+
+      - name: Save Cargo Registry Cache for ZTE EasyTier
+        if: ${{ always() && inputs.model == 'zte_sr1010_immwrt' && steps.cache-cargo.outputs.cache-hit != 'true' && steps.cache-cargo.outputs.cache-primary-key != '' }}
+        continue-on-error: true
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+          key: ${{ steps.cache-cargo.outputs.cache-primary-key }}
