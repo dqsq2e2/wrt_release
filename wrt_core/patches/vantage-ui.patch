@@ -158,7 +158,7 @@ diff --git a/htdocs/luci-static/resources/menu-vantage.js b/htdocs/luci-static/r
 +			wireguard: 'vpn', amneziawg: 'vpn', tailscale: 'waypoints', zerotier: 'waypoints', easytier: 'waypoints', aether: 'waypoints', openvpn: 'vpn',
 +			banip: 'vpn', crowdsec: 'vpn', adblock: 'vpn', adguardhome: 'globe', fail2ban: 'vpn',
 +			upnp: 'portmap', pbr: 'routes', mwan3: 'routes', linkpool: 'routes',
-+			'zte-sqm': 'gauge', sqm: 'gauge', qos: 'gauge', 'nft-qos': 'gauge',
++			'zte-sqm': 'gauge', 'zte-iptv': 'monitor', sqm: 'gauge', qos: 'gauge', 'nft-qos': 'gauge',
  			ttyd: 'shell', terminal: 'shell',
  			statistics: 'statistics', nlbw: 'statistics', vnstat: 'statistics', vnstat2: 'statistics', netdata: 'statistics',
 -			wol: 'lanports', etherwake: 'lanports'
